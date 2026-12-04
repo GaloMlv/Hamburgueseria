@@ -1,3 +1,4 @@
+import { Icon } from "../icons.js";
 import { formatARS, html } from "../utils.js";
 
 const { useState } = window.React;
@@ -14,12 +15,12 @@ export function Navbar({
   const isOpen = business?.is_currently_open;
 
   const navItems = [
-    { label: "Inicio", href: "#inicio", view: "store" },
-    { label: "Menú", href: "#menu", view: "store" },
-    { label: "Armá tu Roti", href: "#personalizador", view: "store", highlight: true },
-    { label: "Recomendador", href: "#recomendador", view: "store" },
-    { label: "Promos", href: "#promociones", view: "store" },
-    { label: "Seguimiento", href: "#seguimiento", view: "store" },
+    { label: "Inicio", href: "#inicio" },
+    { label: "La Carta", href: "#menu" },
+    { label: "Armar Burger", href: "#personalizador" },
+    { label: "Recomendador", href: "#recomendador" },
+    { label: "Seguimiento", href: "#seguimiento" },
+    { label: "El Local", href: "#local" },
   ];
 
   const handleNav = (item) => {
@@ -33,56 +34,52 @@ export function Navbar({
   };
 
   return html`
-    <header class="sticky top-0 z-40 backdrop-blur-md bg-roti-void/90 border-b border-white/10">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
-        <!-- Brand Logo + Status -->
+    <header class="sticky top-0 z-40 bg-roti-void/95 backdrop-blur-sm border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+        <!-- Brand Mark -->
         <a
           href="#inicio"
           onClick=${(e) => {
             e.preventDefault();
             onNavigate("store", "#inicio");
           }}
-          class="flex items-center gap-2.5 sm:gap-3 group min-w-0 flex-1 md:flex-initial md:shrink-0"
+          class="flex items-center gap-3 group min-w-0 flex-1 md:flex-initial md:shrink-0"
         >
           <img
             src="/static/images/logo-rb.svg"
             alt="Roti Bombal"
-            class="w-9 h-9 sm:w-12 sm:h-12 rounded-full ring-2 ring-roti-amber/30 group-hover:ring-roti-amber transition shrink-0"
+            class="w-9 h-9 sm:w-11 sm:h-11 rounded-full border border-white/15 group-hover:border-roti-amber transition shrink-0"
           />
-          <div class="leading-tight min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="font-display text-xl sm:text-3xl tracking-wide text-roti-cream truncate sm:overflow-visible">
+          <div class="leading-none min-w-0">
+            <div class="flex items-center gap-2.5">
+              <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-roti-cream truncate">
                 ROTI BOMBAL
               </span>
               <span
-                class=${`hidden xl:inline-flex items-center gap-1.5 text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full shrink-0 ${
+                class=${`hidden xl:inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border shrink-0 ${
                   isOpen
-                    ? "bg-roti-green/25 text-emerald-300 border border-roti-green/50"
-                    : "bg-roti-ember/20 text-orange-300 border border-roti-ember/40"
+                    ? "border-roti-green/50 text-emerald-300"
+                    : "border-white/15 text-roti-stone"
                 }`}
               >
-                <span class=${`w-1.5 h-1.5 rounded-full ${isOpen ? "bg-emerald-400 animate-pulse" : "bg-orange-400"}`}></span>
-                ${isOpen ? "Abierto ahora" : "Cerrado · Pedí igual"}
+                <span class=${`w-1.5 h-1.5 rounded-full ${isOpen ? "bg-emerald-400" : "bg-roti-amber"}`}></span>
+                ${isOpen ? "Abierto" : "09:30 – 00:00"}
               </span>
             </div>
-            <p class="text-[10px] sm:text-[11px] text-roti-amber font-semibold tracking-wider uppercase truncate">
+            <p class="text-[10px] text-roti-stone tracking-widest uppercase mt-1 truncate">
               ${business?.slogan || "¡SE PRENDIERON LAS COCINAS!"}
             </p>
           </div>
         </a>
 
-        <!-- Desktop Navigation -->
-        <nav class="hidden lg:flex items-center gap-1">
+        <!-- Editorial Navigation Links -->
+        <nav class="hidden lg:flex items-center gap-6">
           ${navItems.map(
             (item) => html`
               <button
                 key=${item.href}
                 onClick=${() => handleNav(item)}
-                class=${`whitespace-nowrap px-3 py-2 rounded-xl text-sm font-semibold transition ${
-                  item.highlight
-                    ? "bg-roti-amber/15 text-roti-amber hover:bg-roti-amber hover:text-roti-void border border-roti-amber/30"
-                    : "text-roti-stone hover:text-roti-cream hover:bg-white/5"
-                }`}
+                class="whitespace-nowrap py-1 text-sm font-medium text-roti-stone hover:text-roti-cream border-b-2 border-transparent hover:border-roti-amber transition"
               >
                 ${item.label}
               </button>
@@ -90,67 +87,58 @@ export function Navbar({
           )}
         </nav>
 
-        <!-- Actions: Admin + Cart + Mobile Toggle -->
-        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <!-- Actions -->
+        <div class="flex items-center gap-3 shrink-0">
           <button
             onClick=${() => onNavigate(activeView === "admin" ? "store" : "admin")}
-            class=${`hidden sm:inline-flex px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border transition ${
+            class=${`hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase transition ${
               activeView === "admin"
-                ? "bg-roti-green text-white border-roti-green"
-                : "border-white/15 text-roti-stone hover:text-white hover:border-white/30 bg-white/5"
+                ? "text-roti-amber"
+                : "text-roti-stone hover:text-white"
             }`}
             title="Panel Administrativo"
           >
-            ${activeView === "admin" ? "Ver Web" : "Admin"}
+            <${Icon} name="lock" className="w-3.5 h-3.5" />
+            <span>${activeView === "admin" ? "Ver Tienda" : "Admin"}</span>
           </button>
 
           <button
             onClick=${onOpenCart}
-            class="relative inline-flex items-center gap-1.5 sm:gap-2 bg-roti-green hover:bg-roti-greenGlow text-white font-bold px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl shadow-lg shadow-roti-green/25 transition active:scale-95"
+            class="inline-flex items-center gap-2 bg-roti-amber hover:bg-amber-400 text-roti-void font-bold px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm transition active:scale-95"
             aria-label="Abrir carrito"
           >
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 6h13" />
-            </svg>
-            <span class="hidden sm:inline text-sm">
-              ${cartCount > 0 ? formatARS(cartSubtotal) : "Tu Pedido"}
+            <${Icon} name="bag" className="w-4 h-4" />
+            <span class="hidden sm:inline">
+              ${cartCount > 0 ? formatARS(cartSubtotal) : "Pedido"}
             </span>
-            <span class="inline-flex items-center justify-center min-w-[20px] h-[20px] sm:min-w-[22px] sm:h-[22px] px-1.5 text-xs font-extrabold rounded-full bg-roti-amber text-roti-void">
+            <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[11px] font-extrabold rounded-full bg-roti-void text-roti-amber">
               ${cartCount}
             </span>
           </button>
 
           <button
             onClick=${() => setMobileMenuOpen(!mobileMenuOpen)}
-            class="lg:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-roti-cream"
+            class="lg:hidden p-2 text-roti-cream hover:text-roti-amber transition"
             aria-label="Menú de navegación"
           >
-            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              ${mobileMenuOpen
-                ? html`<path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />`
-                : html`<path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />`}
-            </svg>
+            <${Icon} name=${mobileMenuOpen ? "x" : "menu"} className="w-5 h-5" />
           </button>
         </div>
       </div>
 
-      <!-- Mobile Dropdown Menu -->
+      <!-- Mobile Dropdown -->
       ${mobileMenuOpen &&
       html`
-        <div class="lg:hidden border-t border-white/10 bg-roti-espresso px-4 py-3 space-y-1.5">
+        <div class="lg:hidden border-t border-white/10 bg-roti-espresso px-4 py-4 space-y-1">
           ${navItems.map(
             (item) => html`
               <button
                 key=${item.href}
                 onClick=${() => handleNav(item)}
-                class=${`w-full text-left px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between ${
-                  item.highlight
-                    ? "bg-roti-amber/15 text-roti-amber border border-roti-amber/30"
-                    : "text-roti-cream hover:bg-white/5"
-                }`}
+                class="w-full text-left px-3 py-3 text-sm font-semibold text-roti-cream hover:text-roti-amber border-b border-white/5 flex items-center justify-between"
               >
                 <span>${item.label}</span>
-                <span class="text-xs text-roti-stone">→</span>
+                <${Icon} name="arrow-right" className="w-4 h-4 text-roti-stone" />
               </button>
             `
           )}
@@ -159,10 +147,10 @@ export function Navbar({
               setMobileMenuOpen(false);
               onNavigate(activeView === "admin" ? "store" : "admin");
             }}
-            class="w-full text-left px-4 py-3 rounded-xl text-sm font-bold text-emerald-300 bg-roti-green/15 border border-roti-green/30 flex items-center justify-between"
+            class="w-full text-left px-3 py-3 text-sm font-semibold text-roti-amber flex items-center justify-between"
           >
             <span>${activeView === "admin" ? "Volver a la tienda" : "Panel Administrativo"}</span>
-            <span class="text-xs">🔒</span>
+            <${Icon} name="lock" className="w-4 h-4" />
           </button>
         </div>
       `}
@@ -170,7 +158,7 @@ export function Navbar({
   `;
 }
 
-export function MobileBottomBar({ cartCount, cartSubtotal, onOpenCart, activeView, onNavigate }) {
+export function MobileBottomBar({ cartCount, cartSubtotal, onOpenCart, activeView }) {
   if (activeView === "admin") return null;
 
   const jump = (sel) => {
@@ -179,34 +167,34 @@ export function MobileBottomBar({ cartCount, cartSubtotal, onOpenCart, activeVie
   };
 
   return html`
-    <div class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-roti-espresso/95 backdrop-blur-lg border-t border-white/10 px-3 py-2 flex items-center justify-between gap-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <div class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-roti-void/95 backdrop-blur-md border-t border-white/10 px-3 py-2 flex items-center justify-between gap-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
       <button
         onClick=${() => jump("#menu")}
-        class="flex-1 py-2 px-2 rounded-xl text-[11px] font-bold text-roti-stone hover:text-white flex flex-col items-center gap-0.5"
+        class="flex-1 py-1.5 text-[11px] font-semibold text-roti-stone hover:text-white flex flex-col items-center gap-1"
       >
-        <span>🍔</span>
-        <span>Menú</span>
+        <${Icon} name="sliders" className="w-4 h-4" />
+        <span>La Carta</span>
       </button>
       <button
         onClick=${() => jump("#personalizador")}
-        class="flex-1 py-2 px-2 rounded-xl text-[11px] font-bold text-roti-amber flex flex-col items-center gap-0.5"
+        class="flex-1 py-1.5 text-[11px] font-semibold text-roti-stone hover:text-roti-amber flex flex-col items-center gap-1"
       >
-        <span>🔥</span>
+        <${Icon} name="layers" className="w-4 h-4" />
         <span>Armar</span>
       </button>
       <button
         onClick=${() => jump("#seguimiento")}
-        class="flex-1 py-2 px-2 rounded-xl text-[11px] font-bold text-roti-stone hover:text-white flex flex-col items-center gap-0.5"
+        class="flex-1 py-1.5 text-[11px] font-semibold text-roti-stone hover:text-white flex flex-col items-center gap-1"
       >
-        <span>📍</span>
+        <${Icon} name="compass" className="w-4 h-4" />
         <span>Seguir</span>
       </button>
       <button
         onClick=${onOpenCart}
-        class="flex-[1.6] py-2.5 px-3 rounded-xl bg-roti-green text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-roti-green/30"
+        class="flex-[1.5] py-2.5 px-3 rounded-full bg-roti-amber text-roti-void font-extrabold text-xs flex items-center justify-center gap-1.5"
       >
-        <span>Pedido (${cartCount})</span>
-        <span>${formatARS(cartSubtotal)}</span>
+        <${Icon} name="bag" className="w-3.5 h-3.5" />
+        <span>${cartCount} · ${formatARS(cartSubtotal)}</span>
       </button>
     </div>
   `;

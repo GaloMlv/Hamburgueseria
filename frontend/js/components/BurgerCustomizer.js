@@ -1,14 +1,15 @@
+import { Icon } from "../icons.js";
 import { formatARS, html } from "../utils.js";
 
 const { useEffect, useMemo, useState } = window.React;
 
 const GROUP_ORDER = [
-  { key: "pan", title: "1. Elegí el Pan", hint: "Base artesanal de tu burger" },
-  { key: "medallon", title: "2. Cantidad de Medallones", hint: "Sumá hasta 4 medallones a la plancha" },
-  { key: "queso", title: "3. Quesos", hint: "Podés sumar cheddar, Tivo o quitar queso" },
-  { key: "ingrediente", title: "4. Ingredientes y Eliminaciones", hint: "Activá o quitá ingredientes base" },
-  { key: "salsa", title: "5. Salsas de la Casa", hint: "Lactonesa, barbacoa o variantes" },
-  { key: "adicional", title: "6. Adicionales Premium", hint: "Panceta, huevo, jamón y extras" },
+  { key: "pan", title: "1. Pan", hint: "Base artesanal" },
+  { key: "medallon", title: "2. Medallones", hint: "Hasta 4 medallones a la plancha" },
+  { key: "queso", title: "3. Quesos", hint: "Cheddar, Tivo gratinado o clásico" },
+  { key: "ingrediente", title: "4. Frescos y eliminaciones", hint: "Activá o quitá ingredientes base" },
+  { key: "salsa", title: "5. Salsas de la casa", hint: "Lactonesa, barbacoa y variantes" },
+  { key: "adicional", title: "6. Adicionales", hint: "Panceta, huevo, jamón y extras" },
 ];
 
 export function BurgerCustomizer({
@@ -23,34 +24,36 @@ export function BurgerCustomizer({
 
   const buildDefaultState = () => {
     const counts = {};
-    const removedDefaults = [];
-    const defaultBun = ingredients.find((i) => i.group_key === "pan" && i.is_default) || ingredients.find((i) => i.group_key === "pan");
+    const defaultBun =
+      ingredients.find((i) => i.group_key === "pan" && i.is_default) ||
+      ingredients.find((i) => i.group_key === "pan");
     if (defaultBun) counts[defaultBun.id] = 1;
     for (const ing of ingredients) {
       if (ing.group_key !== "pan" && ing.is_default) {
         counts[ing.id] = 1;
       }
     }
-    return { counts, removedDefaults };
+    return counts;
   };
 
-  const [counts, setCounts] = useState(() => buildDefaultState().counts);
+  const [counts, setCounts] = useState(() => buildDefaultState());
   const [removedDefaults, setRemovedDefaults] = useState([]);
   const [notes, setNotes] = useState("");
   const [justAdded, setJustAdded] = useState(false);
 
-  // Sync if ingredients load asynchronously or presetBurger changes
   useEffect(() => {
     if (!ingredients || ingredients.length === 0) return;
     if (Object.keys(counts).length === 0) {
-      setCounts(buildDefaultState().counts);
+      setCounts(buildDefaultState());
     }
   }, [ingredients]);
 
   useEffect(() => {
     if (!presetBurger) return;
     const next = {};
-    const defaultBun = ingredients.find((i) => i.group_key === "pan" && i.is_default) || ingredients.find((i) => i.group_key === "pan");
+    const defaultBun =
+      ingredients.find((i) => i.group_key === "pan" && i.is_default) ||
+      ingredients.find((i) => i.group_key === "pan");
     if (defaultBun) next[defaultBun.id] = 1;
 
     const desc = (presetBurger.description || "").toLowerCase();
@@ -84,7 +87,7 @@ export function BurgerCustomizer({
   }, [presetBurger, ingredients]);
 
   const handleReset = () => {
-    setCounts(buildDefaultState().counts);
+    setCounts(buildDefaultState());
     setRemovedDefaults([]);
     setNotes("");
     if (onClearPreset) onClearPreset();
@@ -140,7 +143,9 @@ export function BurgerCustomizer({
     const list = [];
     const layers = [];
 
-    const selectedBun = ingredients.find((i) => i.group_key === "pan" && (counts[i.id] || 0) > 0) || ingredients.find((i) => i.group_key === "pan");
+    const selectedBun =
+      ingredients.find((i) => i.group_key === "pan" && (counts[i.id] || 0) > 0) ||
+      ingredients.find((i) => i.group_key === "pan");
     const patty = ingredients.find((i) => i.group_key === "medallon");
     const pattyCount = patty ? Math.max(1, counts[patty.id] || 1) : 1;
 
@@ -150,21 +155,18 @@ export function BurgerCustomizer({
       layers.push({ id: `top-${selectedBun.id}`, key: selectedBun.layer_key, z: 40, label: selectedBun.name, marginBottom: "-10px" });
     }
 
-    // Sauces directly under top bun
     for (const ing of ingredients.filter((i) => i.group_key === "salsa" && (counts[i.id] || 0) > 0)) {
       price += Number(ing.price || 0);
       list.push(ing.name);
       layers.push({ id: `s-${ing.id}`, key: ing.layer_key, z: 35, label: ing.name, marginBottom: "-8px" });
     }
 
-    // Fresh veggies
     for (const ing of ingredients.filter((i) => i.group_key === "ingrediente" && (counts[i.id] || 0) > 0)) {
       price += Number(ing.price || 0);
       list.push(ing.name);
       layers.push({ id: `v-${ing.id}`, key: ing.layer_key, z: 30, label: ing.name, marginBottom: "-10px" });
     }
 
-    // Premium additions (bacon, egg, ham) except fries cheddar overlay
     for (const ing of ingredients.filter((i) => i.group_key === "adicional" && (counts[i.id] || 0) > 0)) {
       const q = counts[ing.id];
       price += q * Number(ing.price || 0);
@@ -176,7 +178,6 @@ export function BurgerCustomizer({
       }
     }
 
-    // Cheeses & Patties interleaved cleanly!
     const activeCheeses = ingredients.filter((i) => i.group_key === "queso" && (counts[i.id] || 0) > 0);
     for (const ch of activeCheeses) {
       const q = counts[ch.id];
@@ -189,8 +190,7 @@ export function BurgerCustomizer({
       list.push(`${pattyCount}x ${patty.name}`);
     }
 
-    // Interleave melted cheese over each patty for mouth-watering visual layering
-    let remainingCheeses = [];
+    const remainingCheeses = [];
     for (const ch of activeCheeses) {
       for (let q = 0; q < counts[ch.id]; q++) remainingCheeses.push(ch);
     }
@@ -202,13 +202,11 @@ export function BurgerCustomizer({
       }
       layers.push({ id: `patty-${pIdx}`, key: "patty", z: 19 - pIdx * 2, label: "Medallón a la plancha", marginBottom: "-12px" });
     }
-    // Any extra cheese layers beyond patty count
     for (let extraIdx = pattyCount; extraIdx < remainingCheeses.length; extraIdx++) {
       const ch = remainingCheeses[extraIdx];
       layers.push({ id: `ch-extra-${extraIdx}`, key: ch.layer_key, z: 22, label: ch.name, marginBottom: "-12px" });
     }
 
-    // Bottom bun
     layers.push({ id: "bun-bottom", key: "bun-bottom", z: 1, label: "Base de pan tostado", marginBottom: "0px" });
 
     return { totalPrice: price, selectedList: list, visualLayers: layers };
@@ -235,40 +233,40 @@ export function BurgerCustomizer({
   };
 
   return html`
-    <section id="personalizador" class="py-14 sm:py-20 bg-roti-void border-b border-white/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <section id="personalizador" class="py-16 sm:py-24 bg-roti-espresso border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
           <div>
-            <span class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-roti-amber bg-roti-amber/10 border border-roti-amber/25 px-3 py-1 rounded-full">
-              Configurador Interactivo por Capas
-            </span>
-            <h2 class="font-display text-4xl sm:text-6xl text-white mt-2">
-              ARMÁ TU <span class="text-roti-amber">ROTI</span> A MEDIDA
+            <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-amber">
+              03 · Configurador de Hamburguesas
+            </p>
+            <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-white uppercase mt-1">
+              Armá tu Roti por capas
             </h2>
-            <p class="text-sm sm:text-base text-roti-stone mt-1 max-w-2xl">
-              Elegí el pan, sumá medallones, combiná quesos, salsas de la casa o quitá lo que no quieras. Mirá cómo se arma tu burger capa por capa en tiempo real. ${customizerConfig?.includes_fries !== false && "Incluye papas fritas."}
+            <p class="text-sm text-roti-stone mt-2 max-w-2xl">
+              Elegí pan, medallones, quesos, salsas de la casa o quitá ingredientes base. ${customizerConfig?.includes_fries !== false && "Incluye guarnición de papas fritas."} (Para Lomos y Milanesas podés personalizar exclusiones desde su ficha en La Carta).
             </p>
           </div>
           <button
             onClick=${handleReset}
-            class="self-start md:self-auto px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold uppercase tracking-wider text-roti-cream transition"
+            class="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2 border border-white/20 hover:border-roti-amber text-xs font-semibold uppercase tracking-wider text-roti-cream transition rounded-md"
           >
-            ↺ Reiniciar hamburguesa
+            <${Icon} name="refresh" className="w-3.5 h-3.5" />
+            <span>Reiniciar hamburguesa</span>
           </button>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <!-- Left Sticky Visual Burger Stage & Summary -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <!-- Left Sticky Architectural Burger Stage -->
           <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
-            <div class="burger-stage bg-roti-card border border-white/15 rounded-3xl p-5 sm:p-7 shadow-2xl">
-              <div class="flex items-center justify-between text-xs text-roti-stone mb-3">
-                <span class="font-bold uppercase tracking-wider text-roti-amber">Vista previa en vivo</span>
-                <span>${visualLayers.length} capas activas</span>
+            <div class="burger-stage border border-white/10 p-6 sm:p-8 space-y-6 bg-roti-void">
+              <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-roti-stone">
+                <span>Vista previa en vivo</span>
+                <span class="text-roti-amber font-semibold">${visualLayers.length} capas</span>
               </div>
 
-              <!-- Visual Stacked Layers -->
-              <div class="min-h-[260px] sm:min-h-[340px] flex flex-col items-center justify-center py-4 px-4 overflow-hidden">
-                <div class="w-full max-w-[280px] sm:max-w-[320px] flex flex-col items-center">
+              <div class="min-h-[250px] sm:min-h-[330px] flex flex-col items-center justify-center py-4 px-4 overflow-hidden">
+                <div class="w-full max-w-[270px] sm:max-w-[310px] flex flex-col items-center">
                   ${visualLayers.map(
                     (layer) => html`
                       <img
@@ -277,64 +275,48 @@ export function BurgerCustomizer({
                         alt=${layer.label}
                         title=${layer.label}
                         style=${{ zIndex: layer.z, marginBottom: layer.marginBottom }}
-                        class="burger-layer-item w-full h-auto select-none pointer-events-auto"
+                        class="burger-layer-item w-full h-auto select-none"
                       />
                     `
                   )}
                 </div>
               </div>
 
-              <!-- Price + Summary -->
-              <div class="pt-4 border-t border-white/10 space-y-4">
-                <div class="flex items-end justify-between">
+              <div class="pt-5 border-t border-white/10 space-y-4">
+                <div class="flex items-baseline justify-between gap-3">
                   <div>
-                    <p class="text-xs text-roti-stone uppercase tracking-wider">Tu creación</p>
-                    <h3 class="font-display text-2xl sm:text-3xl text-white">
+                    <p class="text-[10px] text-roti-stone uppercase tracking-widest">Total armado</p>
+                    <h3 class="font-display font-bold text-xl sm:text-2xl text-white uppercase">
                       ${presetBurger ? `${baseName} · ${presetBurger.title}` : baseName}
                     </h3>
                   </div>
-                  <div class="text-right">
-                    <p class="text-[11px] text-roti-stone uppercase">Precio final</p>
-                    <p class="font-display text-4xl text-roti-amber">${formatARS(totalPrice)}</p>
-                  </div>
+                  <p class="font-display font-black text-3xl text-roti-amber">${formatARS(totalPrice)}</p>
                 </div>
 
-                <!-- Selected Ingredients Pills -->
                 <div class="space-y-2">
-                  <p class="text-xs font-bold uppercase tracking-wider text-roti-stone">Ingredientes seleccionados:</p>
-                  <div class="flex flex-wrap gap-1.5">
-                    ${selectedList.map(
-                      (item) => html`
-                        <span key=${item} class="px-2.5 py-1 rounded-lg bg-roti-void border border-white/10 text-xs font-medium text-roti-cream">
-                          ${item}
-                        </span>
-                      `
-                    )}
-                    ${removedDefaults.map(
-                      (rem) => html`
-                        <span key=${rem} class="px-2.5 py-1 rounded-lg bg-roti-ember/20 border border-roti-ember/40 text-xs font-medium text-orange-200">
-                          Sin ${rem}
-                        </span>
-                      `
-                    )}
-                  </div>
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-roti-stone">Composición:</p>
+                  <p class="text-xs text-roti-cream leading-relaxed">
+                    ${selectedList.join(" · ")}
+                    ${removedDefaults.length > 0 && html` <span class="text-orange-300">· Sin ${removedDefaults.join(", Sin ")}</span>`}
+                  </p>
                 </div>
 
-                <!-- Actions -->
                 <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
                   <button
                     onClick=${handleAddCustom}
-                    class=${`flex-1 py-3.5 px-5 rounded-2xl font-extrabold text-sm sm:text-base transition flex items-center justify-center gap-2 shadow-lg ${
+                    class=${`flex-1 py-3.5 px-5 rounded-md font-bold text-sm transition flex items-center justify-center gap-2 ${
                       justAdded
-                        ? "bg-emerald-500 text-roti-void"
-                        : "bg-roti-green hover:bg-roti-greenGlow text-white shadow-roti-green/25 active:scale-95"
+                        ? "bg-roti-green text-white"
+                        : "bg-roti-amber hover:bg-amber-400 text-roti-void"
                     }`}
                   >
-                    <span>${justAdded ? "✓ ¡Agregada al carrito!" : `Agregar al carrito · ${formatARS(totalPrice)}`}</span>
+                    ${justAdded
+                      ? html`<${Icon} name="check" className="w-4 h-4" /><span>Agregada al carrito</span>`
+                      : html`<span>Agregar al carrito · ${formatARS(totalPrice)}</span>`}
                   </button>
                   <button
                     onClick=${handleReset}
-                    class="py-3.5 px-4 rounded-2xl bg-roti-void hover:bg-white/10 border border-white/15 text-xs font-bold text-roti-stone hover:text-white transition"
+                    class="py-3.5 px-4 rounded-md border border-white/15 hover:border-white/35 text-xs font-semibold text-roti-stone hover:text-white transition"
                   >
                     Reiniciar
                   </button>
@@ -343,13 +325,13 @@ export function BurgerCustomizer({
             </div>
           </div>
 
-          <!-- Right Builder Controls -->
-          <div class="lg:col-span-7 space-y-5">
+          <!-- Right Clean Divided Step Controls -->
+          <div class="lg:col-span-7 divide-y divide-white/10">
             ${grouped.map(
               (group) => html`
-                <div key=${group.key} class="bg-roti-card border border-white/10 rounded-2xl p-4 sm:p-5 space-y-3.5">
+                <div key=${group.key} class="py-6 first:pt-0 space-y-4">
                   <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 class="font-display text-2xl text-white tracking-wide">${group.title}</h3>
+                    <h3 class="font-display font-bold text-lg sm:text-xl text-white uppercase">${group.title}</h3>
                     <span class="text-xs text-roti-stone">${group.hint}</span>
                   </div>
 
@@ -363,17 +345,17 @@ export function BurgerCustomizer({
                           <button
                             key=${ing.id}
                             onClick=${() => selectBun(ing.id)}
-                            class=${`p-3.5 rounded-xl border text-left transition flex items-center justify-between gap-2 ${
+                            class=${`p-3.5 rounded-md border text-left transition flex items-center justify-between gap-2 ${
                               isActive
-                                ? "border-roti-amber bg-roti-amber/15 text-white"
-                                : "border-white/10 bg-roti-espresso text-roti-stone hover:border-white/25"
+                                ? "border-roti-amber bg-roti-amber/10 text-white"
+                                : "border-white/10 bg-roti-void/70 text-roti-stone hover:border-white/25"
                             }`}
                           >
                             <div class="flex items-center gap-2.5 min-w-0">
-                              <img src=${`/static/images/layers/${ing.layer_key}.svg`} alt="" class="w-9 h-6 object-contain shrink-0" />
-                              <span class="text-sm font-bold truncate">${ing.name}</span>
+                              <img src=${`/static/images/layers/${ing.layer_key}.svg`} alt="" class="w-8 h-5 object-contain shrink-0" />
+                              <span class="text-sm font-semibold truncate">${ing.name}</span>
                             </div>
-                            <span class="text-xs font-extrabold text-roti-amber shrink-0">
+                            <span class="text-xs font-bold text-roti-amber shrink-0">
                               ${ing.price > 0 ? `+${formatARS(ing.price)}` : "Incluido"}
                             </span>
                           </button>
@@ -384,16 +366,16 @@ export function BurgerCustomizer({
                         return html`
                           <div
                             key=${ing.id}
-                            class=${`p-3.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+                            class=${`p-3.5 rounded-md border transition flex items-center justify-between gap-2 ${
                               isActive
                                 ? "border-roti-amber bg-roti-amber/10 text-white"
-                                : "border-white/10 bg-roti-espresso text-roti-stone"
+                                : "border-white/10 bg-roti-void/70 text-roti-stone"
                             }`}
                           >
                             <div class="flex items-center gap-2.5 min-w-0">
-                              <img src=${`/static/images/layers/${ing.layer_key}.svg`} alt="" class="w-8 h-6 object-contain shrink-0" />
+                              <img src=${`/static/images/layers/${ing.layer_key}.svg`} alt="" class="w-8 h-5 object-contain shrink-0" />
                               <div class="min-w-0">
-                                <p class="text-sm font-bold truncate">${ing.name}</p>
+                                <p class="text-sm font-semibold truncate">${ing.name}</p>
                                 <p class="text-[11px] text-roti-amber">
                                   ${ing.group_key === "medallon"
                                     ? `1º incluido · Extra +${formatARS(ing.price)}`
@@ -403,7 +385,7 @@ export function BurgerCustomizer({
                                 </p>
                               </div>
                             </div>
-                            <div class="inline-flex items-center rounded-lg bg-roti-void border border-white/15 shrink-0">
+                            <div class="inline-flex items-center border border-white/15 rounded-md bg-roti-void shrink-0">
                               <button
                                 onClick=${() => setQty(ing, -1)}
                                 class="px-2.5 py-1 text-sm font-bold text-roti-stone hover:text-white"
@@ -411,7 +393,7 @@ export function BurgerCustomizer({
                               >
                                 -
                               </button>
-                              <span class="px-2 text-sm font-extrabold text-white">${qty}</span>
+                              <span class="px-2 text-xs font-extrabold text-white">${qty}</span>
                               <button
                                 onClick=${() => setQty(ing, 1)}
                                 class="px-2.5 py-1 text-sm font-bold text-roti-amber hover:text-amber-300"
@@ -428,27 +410,27 @@ export function BurgerCustomizer({
                         <button
                           key=${ing.id}
                           onClick=${() => toggleIngredient(ing)}
-                          class=${`p-3.5 rounded-xl border text-left transition flex items-center justify-between gap-2 ${
+                          class=${`p-3.5 rounded-md border text-left transition flex items-center justify-between gap-2 ${
                             isActive
-                              ? "border-roti-green bg-roti-green/15 text-white"
+                              ? "border-roti-green bg-roti-green/10 text-white"
                               : ing.is_default
                               ? "border-roti-ember/40 bg-roti-ember/10 text-orange-200"
-                              : "border-white/10 bg-roti-espresso text-roti-stone hover:border-white/25"
+                              : "border-white/10 bg-roti-void/70 text-roti-stone hover:border-white/25"
                           }`}
                         >
                           <div class="flex items-center gap-2.5 min-w-0">
                             <img src=${`/static/images/layers/${ing.layer_key}.svg`} alt="" class="w-8 h-5 object-contain shrink-0" />
                             <div class="min-w-0">
-                              <p class="text-sm font-bold truncate">${ing.name}</p>
-                              ${ing.is_default && !isActive && html`<p class="text-[10px] text-orange-300">Eliminado (tocá para volver a incluir)</p>`}
+                              <p class="text-sm font-semibold truncate">${ing.name}</p>
+                              ${ing.is_default && !isActive && html`<p class="text-[10px] text-orange-300">Quitado (tocar para incluir)</p>`}
                             </div>
                           </div>
                           <div class="text-right shrink-0">
-                            <span class="text-xs font-extrabold text-roti-amber block">
+                            <span class="text-xs font-bold text-roti-amber block">
                               ${ing.price > 0 ? `+${formatARS(ing.price)}` : "Incluido"}
                             </span>
-                            <span class="text-[10px] font-bold uppercase ${isActive ? "text-emerald-300" : "text-roti-stone"}">
-                              ${isActive ? "✓ Incluido" : "+ Sumar"}
+                            <span class=${`text-[10px] font-semibold uppercase ${isActive ? "text-emerald-300" : "text-roti-stone"}`}>
+                              ${isActive ? "Incluido" : "+ Sumar"}
                             </span>
                           </div>
                         </button>
@@ -459,17 +441,16 @@ export function BurgerCustomizer({
               `
             )}
 
-            <!-- Customizer Notes -->
-            <div class="bg-roti-card border border-white/10 rounded-2xl p-4 sm:p-5">
-              <label class="block text-xs font-bold uppercase tracking-wider text-roti-stone mb-2">
-                Indicaciones especiales para tu Roti personalizada
+            <div class="pt-6 space-y-2">
+              <label class="block text-[11px] font-bold uppercase tracking-widest text-roti-stone">
+                Indicaciones especiales para la plancha
               </label>
               <input
                 type="text"
                 value=${notes}
                 onInput=${(e) => setNotes(e.target.value)}
                 placeholder="Ej: Pan bien dorado, salsas aparte, papas bien crocantes..."
-                class="w-full rounded-xl bg-roti-espresso border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-roti-stone/50 focus:outline-none focus:border-roti-amber"
+                class="w-full rounded-md bg-roti-void border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-roti-stone/50 focus:outline-none focus:border-roti-amber"
               />
             </div>
           </div>

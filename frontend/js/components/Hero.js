@@ -1,117 +1,144 @@
+import { Icon } from "../icons.js";
 import { formatARS, html } from "../utils.js";
 
-export function Hero({ business, featuredBurger, onOrderFeatured }) {
+const { useState } = window.React;
+
+const SHOWCASE_ITEMS = [
+  {
+    key: "lomos",
+    tab: "01 Lomos al disco",
+    caption: "Lomo Copado · Vacío al disco desmenuzado con papas fritas",
+    price: 18000,
+    image: "/static/images/lomo-argentino.webp",
+  },
+  {
+    key: "burgers",
+    tab: "02 Hamburguesas",
+    caption: "Copada · Doble medallón, panceta, doble cheddar y huevo con papas",
+    price: 13000,
+    image: "/static/images/hero-burger.webp",
+  },
+  {
+    key: "milanesas",
+    tab: "03 Milanesas & Chorilomo",
+    caption: "Sándwich de Milanesa completo y Chorilomo gratinado",
+    price: 14000,
+    image: "/static/images/milanesa-sandwich.webp",
+  },
+  {
+    key: "papas",
+    tab: "04 Pizzas, Empanadas & Papas",
+    caption: "Papas con cheddar y panceta, pizzas artesanales y docena de empanadas",
+    price: 14000,
+    image: "/static/images/papas-cheddar.webp",
+  },
+];
+
+export function Hero({ business }) {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const current = SHOWCASE_ITEMS[activeIdx];
+
   const scrollTo = (id) => {
     const el = document.querySelector(id);
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
   return html`
-    <section id="inicio" class="relative overflow-hidden bg-roti-void border-b border-white/10">
-      <!-- Background Hero Food Photo (Protagonist Burger) -->
-      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-24">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
-          <!-- Left Copy Column -->
-          <div class="lg:col-span-6 relative z-10 animate-fade-up space-y-6">
-            <div class="inline-flex items-center gap-2.5 bg-roti-card/90 border border-roti-amber/30 rounded-full px-3.5 py-1.5 backdrop-blur-sm">
-              <img src="/static/images/logo-rb.svg" alt="RB" class="w-6 h-6 rounded-full" />
-              <span class="text-xs font-extrabold tracking-widest uppercase text-roti-amber">
-                ${business?.slogan || "¡SE PRENDIERON LAS COCINAS!"}
-              </span>
-              <span class="text-xs text-roti-stone hidden sm:inline">• San Rafael, Mendoza</span>
+    <section id="inicio" class="relative bg-roti-void topo-curves editorial-grid-lines border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          <!-- Left Editorial Typography Column -->
+          <div class="lg:col-span-6 space-y-6 animate-fade-up">
+            <div class="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-stone">
+              <span class="w-6 h-px bg-roti-amber"></span>
+              <span>San Rafael, Mendoza · ${business?.slogan || "¡SE PRENDIERON LAS COCINAS!"}</span>
             </div>
 
-            <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl leading-[0.94] tracking-tight text-roti-cream">
-              HAMBURGUESAS CON
-              <span class="block text-roti-amber">ACTITUD DE PLANCHA</span>
-              Y PAPAS DE VERDAD.
+            <h1 class="font-display font-black text-4xl sm:text-5xl xl:text-[3.4rem] leading-[1.02] tracking-tight text-roti-cream uppercase">
+              <span class="block">Lomos al disco.</span>
+              <span class="block">Burgers y minutas.</span>
+              <span class="block text-roti-amber">A la plancha.</span>
             </h1>
 
-            <p class="text-base sm:text-lg text-roti-stone max-w-xl leading-relaxed">
-              En <strong class="text-white">Roti Bombal</strong> cada burger y cada lomo al disco salen
-              calientes, cargados de cheddar, panceta crocante, lactonesa y barbacoa de la casa.
-              <span class="text-roti-amber font-semibold"> Todas nuestras hamburguesas vienen con papas fritas.</span>
+            <p class="text-sm sm:text-base text-roti-stone max-w-lg leading-relaxed">
+              Cocina de rotisería en la esquina de <span class="text-roti-cream font-medium">Av. Domingo Bombal y San Juan</span>:
+              lomos de vacío desmenuzado, hamburguesas con papas fritas, sándwiches de milanesa,
+              chorilomos, pizzas, empanadas y viandas diarias.
             </p>
 
-            <!-- Primary CTAs -->
-            <div class="flex flex-col sm:flex-row gap-3.5 pt-1">
+            <!-- Crisp Editorial CTAs -->
+            <div class="flex flex-wrap items-center gap-3.5 pt-2">
               <button
                 onClick=${() => scrollTo("#menu")}
-                class="inline-flex items-center justify-center gap-2.5 bg-roti-amber hover:bg-amber-400 text-roti-void font-extrabold text-base px-7 py-4 rounded-2xl shadow-xl shadow-roti-amber/20 transition active:scale-95"
+                class="inline-flex items-center gap-2.5 bg-roti-amber hover:bg-amber-400 text-roti-void font-bold text-sm px-6 py-3.5 rounded-md transition"
               >
-                <span>Ver menú completo</span>
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
+                <span>Ver la carta</span>
+                <${Icon} name="arrow-right" className="w-4 h-4" />
               </button>
 
               <button
                 onClick=${() => scrollTo("#personalizador")}
-                class="inline-flex items-center justify-center gap-2.5 bg-roti-green hover:bg-roti-greenGlow text-white font-extrabold text-base px-7 py-4 rounded-2xl shadow-xl shadow-roti-green/25 transition active:scale-95"
+                class="inline-flex items-center gap-2.5 bg-transparent hover:bg-white/5 text-roti-cream border border-white/25 hover:border-roti-amber font-semibold text-sm px-6 py-3.5 rounded-md transition"
               >
-                <span>Hacer mi pedido</span>
+                <span>Armar mi burger</span>
               </button>
             </div>
 
-            <!-- Real Business Info Strip -->
-            <div class="grid grid-cols-3 gap-3 pt-4 border-t border-white/10 max-w-lg">
+            <!-- Quiet Operational Metadata -->
+            <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/10 max-w-lg text-xs">
               <div>
-                <p class="text-xs text-roti-stone uppercase tracking-wider">Horario</p>
-                <p class="text-sm font-bold text-white">09:30 a 00:00</p>
+                <p class="text-roti-stone uppercase tracking-wider text-[10px]">Todos los días</p>
+                <p class="text-roti-cream font-semibold mt-0.5">09:30 a 00:00 hs</p>
               </div>
               <div>
-                <p class="text-xs text-roti-stone uppercase tracking-wider">Modalidades</p>
-                <p class="text-sm font-bold text-white">Delivery & Take Away</p>
+                <p class="text-roti-stone uppercase tracking-wider text-[10px]">Modalidades</p>
+                <p class="text-roti-cream font-semibold mt-0.5">Delivery & Take Away</p>
               </div>
               <div>
-                <p class="text-xs text-roti-stone uppercase tracking-wider">Zona</p>
-                <p class="text-sm font-bold text-white">Bombal y San Juan</p>
+                <p class="text-roti-stone uppercase tracking-wider text-[10px]">WhatsApp oficial</p>
+                <p class="text-roti-cream font-semibold mt-0.5">+54 9 260 409-9002</p>
               </div>
             </div>
           </div>
 
-          <!-- Right Protagonist Burger Visual -->
-          <div class="lg:col-span-6 relative animate-fade-up-delay">
-            <div class="relative rounded-3xl overflow-hidden border border-white/10 shadow-2xl shadow-black/80 bg-roti-espresso">
+          <!-- Right Clean Seamless Culinary Showcase -->
+          <div class="lg:col-span-6 space-y-4 animate-fade-up-delay">
+            <div class="relative overflow-hidden bg-roti-void">
               <img
-                src="/static/images/hero-burger.webp"
-                alt="Hamburguesa protagonista Roti Bombal con doble carne, cheddar fundido, panceta y huevo"
-                class="w-full h-[320px] sm:h-[430px] lg:h-[500px] object-cover object-center"
+                src=${current.image}
+                alt=${current.caption}
+                class="w-full h-[300px] sm:h-[400px] lg:h-[440px] object-cover object-center transition-opacity duration-300"
               />
-              <div class="absolute inset-0 bg-gradient-to-t from-roti-void via-transparent to-transparent"></div>
-
-              <!-- Floating Highlight Card -->
-              ${featuredBurger &&
-              html`
-                <div class="absolute bottom-4 left-4 right-4 sm:left-6 sm:right-6 bg-roti-void/85 backdrop-blur-md border border-white/15 rounded-2xl p-4 flex items-center justify-between gap-4">
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                      <span class="px-2 py-0.5 rounded-md bg-roti-amber text-roti-void text-[10px] font-black uppercase">
-                        La más pedida
-                      </span>
-                      <span class="text-xs text-roti-stone truncate">Con papas fritas</span>
-                    </div>
-                    <h2 class="font-display text-2xl sm:text-3xl text-white truncate mt-0.5">
-                      ${featuredBurger.title}
-                    </h2>
-                    <p class="text-xs text-roti-stone line-clamp-1">${featuredBurger.description}</p>
-                  </div>
-                  <div class="text-right shrink-0">
-                    <p class="font-display text-2xl sm:text-3xl text-roti-amber">
-                      ${formatARS(featuredBurger.price)}
-                    </p>
-                    <button
-                      onClick=${() => onOrderFeatured(featuredBurger)}
-                      class="mt-1 px-3.5 py-1.5 rounded-xl bg-roti-green hover:bg-roti-greenGlow text-white text-xs font-bold transition"
-                    >
-                      + Agregar
-                    </button>
-                  </div>
-                </div>
-              `}
+              <!-- Subtle edge fade into #111111 background (no boxed frame, no floating cards) -->
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-roti-void via-transparent to-roti-void/40"></div>
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-roti-void via-transparent to-roti-void/30"></div>
             </div>
-            <p class="text-[11px] text-roti-stone/70 text-right mt-2">
-              Fotografía ilustrativa de presentación · Editable desde el Panel Admin
+
+            <!-- Clean Editorial Caption + Category Selector -->
+            <div class="flex flex-wrap items-baseline justify-between gap-2 border-t border-white/10 pt-3">
+              <p class="text-xs text-roti-cream font-medium">${current.caption}</p>
+              <span class="text-xs font-bold text-roti-amber">Desde ${formatARS(current.price)}</span>
+            </div>
+
+            <div class="flex items-center gap-4 overflow-x-auto no-scrollbar pb-1">
+              ${SHOWCASE_ITEMS.map(
+                (item, idx) => html`
+                  <button
+                    key=${item.key}
+                    onClick=${() => setActiveIdx(idx)}
+                    class=${`shrink-0 text-xs font-semibold pb-1.5 border-b-2 transition ${
+                      idx === activeIdx
+                        ? "text-roti-amber border-roti-amber"
+                        : "text-roti-stone border-transparent hover:text-white"
+                    }`}
+                  >
+                    ${item.tab}
+                  </button>
+                `
+              )}
+            </div>
+            <p class="text-[10px] text-roti-stone/60">
+              Imágenes ilustrativas · Reemplazables por fotografías propias desde /admin
             </p>
           </div>
         </div>

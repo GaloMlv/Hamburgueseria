@@ -1,3 +1,4 @@
+import { Icon } from "../icons.js";
 import { formatARS, html } from "../utils.js";
 
 const { useMemo, useState } = window.React;
@@ -11,7 +12,13 @@ function ProductModal({ product, onClose, onAdd }) {
 
   const unitPrice = selectedVariant ? selectedVariant.price : product.price;
   const removableItems = (product.ingredients || []).filter(
-    (ing) => !ing.toLowerCase().includes("medallón") && !ing.toLowerCase().includes("papas fritas") && !ing.toLowerCase().includes("milanesa") && !ing.toLowerCase().includes("vacío")
+    (ing) =>
+      !ing.toLowerCase().includes("medallón") &&
+      !ing.toLowerCase().includes("papas fritas") &&
+      !ing.toLowerCase().includes("milanesa") &&
+      !ing.toLowerCase().includes("vacío") &&
+      !ing.toLowerCase().includes("bife") &&
+      !ing.toLowerCase().includes("chorizo")
   );
 
   const toggleRemove = (ing) => {
@@ -34,38 +41,38 @@ function ProductModal({ product, onClose, onAdd }) {
   };
 
   return html`
-    <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" onClick=${onClose}>
+    <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4" onClick=${onClose}>
       <div
-        class="w-full sm:max-w-lg bg-roti-card border border-white/15 rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col"
+        class="w-full sm:max-w-lg bg-roti-espresso border border-white/15 rounded-t-2xl sm:rounded-xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col"
         onClick=${(e) => e.stopPropagation()}
       >
-        <div class="relative h-48 bg-roti-espresso shrink-0">
+        <div class="relative h-48 bg-roti-void shrink-0">
           <img
-            src=${product.image_url || "/static/images/burger-clasica.webp"}
+            src=${product.image_url || "/static/images/lomo-argentino.webp"}
             alt=${product.title}
             class="w-full h-full object-cover"
           />
-          <div class="absolute inset-0 bg-gradient-to-t from-roti-card via-black/20 to-transparent"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-roti-espresso via-black/30 to-transparent"></div>
           <button
             onClick=${onClose}
-            class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/70 text-white flex items-center justify-center hover:bg-black"
+            class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-black"
             aria-label="Cerrar"
           >
-            ✕
+            <${Icon} name="x" className="w-4 h-4" />
           </button>
           <div class="absolute bottom-3 left-5 right-5">
-            <h3 class="font-display text-3xl text-white">${product.title}</h3>
+            <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-white uppercase">${product.title}</h3>
           </div>
         </div>
 
         <div class="p-5 space-y-5 overflow-y-auto">
-          ${product.description && html`<p class="text-sm text-roti-stone">${product.description}</p>`}
+          ${product.description && html`<p class="text-sm text-roti-stone leading-relaxed">${product.description}</p>`}
 
           ${variants.length > 0 &&
           html`
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-roti-amber mb-2">
-                Elegí la presentación
+              <label class="block text-[11px] font-bold uppercase tracking-widest text-roti-amber mb-2.5">
+                Presentación
               </label>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 ${variants.map(
@@ -73,14 +80,14 @@ function ProductModal({ product, onClose, onAdd }) {
                     <button
                       key=${v.id || v.name}
                       onClick=${() => setSelectedVariant(v)}
-                      class=${`p-3 rounded-xl border text-left transition flex items-center justify-between ${
+                      class=${`p-3 rounded-md border text-left transition flex items-center justify-between ${
                         selectedVariant?.name === v.name
-                          ? "border-roti-amber bg-roti-amber/15 text-white"
-                          : "border-white/10 bg-roti-espresso text-roti-stone hover:border-white/25"
+                          ? "border-roti-amber bg-roti-amber/10 text-white"
+                          : "border-white/10 bg-roti-void text-roti-stone hover:border-white/25"
                       }`}
                     >
                       <span class="text-sm font-semibold">${v.name}</span>
-                      <span class="font-display text-xl text-roti-amber">${formatARS(v.price)}</span>
+                      <span class="font-display font-bold text-base text-roti-amber">${formatARS(v.price)}</span>
                     </button>
                   `
                 )}
@@ -91,8 +98,8 @@ function ProductModal({ product, onClose, onAdd }) {
           ${removableItems.length > 0 &&
           html`
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-roti-stone mb-2">
-                ¿Querés quitar algún ingrediente? (Opcional)
+              <label class="block text-[11px] font-bold uppercase tracking-widest text-roti-stone mb-2">
+                ¿Quitar algún ingrediente?
               </label>
               <div class="flex flex-wrap gap-2">
                 ${removableItems.map((ing) => {
@@ -101,10 +108,10 @@ function ProductModal({ product, onClose, onAdd }) {
                     <button
                       key=${ing}
                       onClick=${() => toggleRemove(ing)}
-                      class=${`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+                      class=${`px-3 py-1 rounded-full text-xs font-medium border transition ${
                         isRemoved
                           ? "bg-roti-ember/20 border-roti-ember text-orange-200 line-through"
-                          : "bg-white/5 border-white/15 text-roti-cream hover:border-white/30"
+                          : "bg-transparent border-white/15 text-roti-cream hover:border-white/35"
                       }`}
                     >
                       ${isRemoved ? `Sin ${ing}` : ing}
@@ -116,31 +123,30 @@ function ProductModal({ product, onClose, onAdd }) {
           `}
 
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-roti-stone mb-1.5">
-              Notas para la cocina
+            <label class="block text-[11px] font-bold uppercase tracking-widest text-roti-stone mb-1.5">
+              Indicaciones para cocina
             </label>
             <textarea
               rows="2"
               value=${notes}
               onInput=${(e) => setNotes(e.target.value)}
-              placeholder="Ej: Punto de cocción, sin sal en las papas, salsa aparte..."
-              class="w-full rounded-xl bg-roti-espresso border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-roti-stone/50 focus:outline-none focus:border-roti-amber"
+              placeholder="Ej: Salsa aparte, punto de carne, sin sal en las papas..."
+              class="w-full rounded-md bg-roti-void border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-roti-stone/50 focus:outline-none focus:border-roti-amber"
             ></textarea>
           </div>
         </div>
 
-        <div class="p-4 border-t border-white/10 bg-roti-espresso flex items-center justify-between gap-4 shrink-0">
-          <div class="inline-flex items-center rounded-xl bg-roti-void border border-white/15">
-            <button onClick=${() => setQty((q) => Math.max(1, q - 1))} class="px-3.5 py-2 text-lg font-bold text-roti-stone hover:text-white">-</button>
-            <span class="px-3 font-bold text-white">${qty}</span>
-            <button onClick=${() => setQty((q) => Math.min(20, q + 1))} class="px-3.5 py-2 text-lg font-bold text-roti-stone hover:text-white">+</button>
+        <div class="p-4 border-t border-white/10 bg-roti-void flex items-center justify-between gap-4 shrink-0">
+          <div class="inline-flex items-center border border-white/15 rounded-md">
+            <button onClick=${() => setQty((q) => Math.max(1, q - 1))} class="px-3.5 py-2 text-base font-bold text-roti-stone hover:text-white">-</button>
+            <span class="px-3 font-bold text-white text-sm">${qty}</span>
+            <button onClick=${() => setQty((q) => Math.min(20, q + 1))} class="px-3.5 py-2 text-base font-bold text-roti-stone hover:text-white">+</button>
           </div>
           <button
             onClick=${handleConfirm}
-            class="flex-1 bg-roti-green hover:bg-roti-greenGlow text-white font-extrabold py-3 px-5 rounded-xl transition flex items-center justify-center gap-2"
+            class="flex-1 bg-roti-amber hover:bg-amber-400 text-roti-void font-extrabold py-3 px-5 rounded-md transition text-sm"
           >
-            <span>Agregar</span>
-            <span>${unitPrice > 0 ? formatARS(unitPrice * qty) : "(Precio a confirmar)"}</span>
+            Agregar · ${unitPrice > 0 ? formatARS(unitPrice * qty) : "Precio a confirmar"}
           </button>
         </div>
       </div>
@@ -196,138 +202,125 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
   };
 
   return html`
-    <section id="menu" class="py-14 sm:py-20 bg-roti-espresso/60 border-b border-white/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        <!-- Featured Strip: Hamburguesas más elegidas -->
+    <section id="menu" class="py-16 sm:py-24 bg-roti-void border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        <!-- Editorial Highlight Strip (Across Lomos, Burgers, Papas — no repetitive card borders) -->
         ${featuredProducts.length > 0 &&
         html`
-          <div class="space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4">
               <div>
-                <span class="text-xs font-extrabold uppercase tracking-widest text-roti-amber">
-                  Favoritos de San Rafael
-                </span>
-                <h2 class="font-display text-4xl sm:text-5xl text-white mt-1">
-                  LAS MÁS ELEGIDAS DE LA PLANCHA
+                <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-amber">
+                  01 · Protagonistas de la carta
+                </p>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white uppercase mt-1">
+                  Los más pedidos de Roti Bombal
                 </h2>
               </div>
-              <a href="#personalizador" class="text-sm font-bold text-roti-amber hover:underline">
-                ¿Querés armarla a tu gusto? Ir al personalizador →
+              <a href="#personalizador" class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-roti-stone hover:text-roti-amber transition">
+                <span>Armar hamburguesa a medida</span>
+                <${Icon} name="arrow-right" className="w-3.5 h-3.5" />
               </a>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              ${featuredProducts.slice(0, 6).map((p) => {
-                const displayPrice = p.variants?.length ? p.variants[0].price : p.price;
-                return html`
-                  <article
-                    key=${p.id}
-                    class="group bg-roti-card rounded-2xl border border-white/10 hover:border-roti-amber/40 overflow-hidden flex flex-col transition duration-300 shadow-lg"
-                  >
-                    <div class="relative h-48 overflow-hidden bg-roti-void">
-                      <img
-                        src=${p.image_url || "/static/images/burger-clasica.webp"}
-                        alt=${p.title}
-                        loading="lazy"
-                        class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                      />
-                      <div class="absolute inset-0 bg-gradient-to-t from-roti-card via-transparent to-transparent"></div>
-                      <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                        ${(p.tags || []).slice(0, 2).map(
-                          (tag) => html`
-                            <span key=${tag} class="px-2.5 py-0.5 rounded-full bg-roti-void/85 backdrop-blur-sm text-[11px] font-bold text-roti-amber border border-roti-amber/30">
-                              ${tag}
-                            </span>
-                          `
-                        )}
-                      </div>
-                      ${p.is_illustrative_image &&
-                      html`
-                        <span class="absolute bottom-2 right-2 text-[10px] bg-black/65 text-roti-stone px-2 py-0.5 rounded">
-                          Foto ilustrativa
-                        </span>
-                      `}
-                    </div>
-                    <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-                      <div>
-                        <div class="flex items-start justify-between gap-2">
-                          <h3 class="font-display text-2xl text-white tracking-wide">${p.title}</h3>
-                          <span class="font-display text-2xl text-roti-amber shrink-0">
-                            ${p.variants?.length ? `Desde ${formatARS(displayPrice)}` : formatARS(displayPrice)}
-                          </span>
+            <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/10">
+              ${[
+                featuredProducts.find((p) => p.id === "772492bf") || featuredProducts[0],
+                featuredProducts.find((p) => p.id === "ae1debc6") || featuredProducts[1],
+                featuredProducts.find((p) => p.id === "papas-cheddar") || featuredProducts[2],
+              ]
+                .filter(Boolean)
+                .map((p) => {
+                  const displayPrice = p.variants?.length ? p.variants[0].price : p.price;
+                  return html`
+                    <article key=${p.id} class="py-6 md:py-0 md:px-6 first:md:pl-0 last:md:pr-0 flex flex-col justify-between gap-4 group">
+                      <div class="space-y-4">
+                        <div class="relative h-52 overflow-hidden bg-roti-espresso">
+                          <img
+                            src=${p.image_url || "/static/images/lomo-argentino.webp"}
+                            alt=${p.title}
+                            class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500"
+                          />
                         </div>
-                        <p class="text-sm text-roti-stone mt-1.5 line-clamp-2">${p.description}</p>
+                        <div class="space-y-1.5">
+                          <div class="flex items-baseline justify-between gap-2">
+                            <h3 class="font-display font-bold text-xl text-white uppercase">${p.title}</h3>
+                            <span class="font-display font-bold text-lg text-roti-amber shrink-0">
+                              ${p.variants?.length ? `Desde ${formatARS(displayPrice)}` : formatARS(displayPrice)}
+                            </span>
+                          </div>
+                          <p class="text-xs text-roti-stone leading-relaxed line-clamp-2">${p.description}</p>
+                        </div>
                       </div>
-                      <div class="flex items-center gap-2">
+
+                      <div class="flex items-center gap-4 pt-1">
                         <button
                           onClick=${() => handleQuickAdd(p)}
-                          class="flex-1 py-2.5 px-4 rounded-xl bg-roti-green hover:bg-roti-greenGlow text-white font-bold text-sm transition active:scale-95"
+                          class="px-5 py-2 rounded-full bg-roti-amber hover:bg-amber-400 text-roti-void font-bold text-xs transition"
                         >
-                          + Agregar al pedido
+                          + ${p.variants?.length ? "Elegir opción" : formatARS(displayPrice)}
                         </button>
                         <button
                           onClick=${() => setModalProduct(p)}
-                          class="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-roti-cream transition"
-                          title="Personalizar o quitar ingredientes"
+                          class="text-xs font-semibold text-roti-stone hover:text-white transition"
                         >
-                          Editar
+                          Notas / Quitar
                         </button>
                       </div>
-                    </div>
-                  </article>
-                `;
-              })}
+                    </article>
+                  `;
+                })}
             </div>
           </div>
         `}
 
-        <!-- Full Interactive Menu Header + Search + Category Pills -->
-        <div class="space-y-6 pt-4 border-t border-white/10">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <!-- Cardless Editorial Full Menu (Inspired by Black Star layout) -->
+        <div class="space-y-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <span class="text-xs font-extrabold uppercase tracking-widest text-roti-greenGlow">
-                Carta Oficial Roti Bombal
-              </span>
-              <h2 class="font-display text-4xl sm:text-5xl text-white mt-1">
-                MENÚ DIGITAL INTERACTIVO
+              <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-greenGlow">
+                02 · Carta Oficial Completa
+              </p>
+              <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-white uppercase mt-1">
+                Menú Roti Bombal
               </h2>
             </div>
 
-            <div class="relative w-full md:w-80">
+            <div class="relative w-full md:w-72">
               <input
                 type="search"
                 value=${search}
                 onInput=${(e) => setSearch(e.target.value)}
-                placeholder="Buscar hamburguesa, lomo, cheddar..."
-                class="w-full rounded-2xl bg-roti-card border border-white/15 pl-10 pr-4 py-3 text-sm text-white placeholder-roti-stone/60 focus:outline-none focus:border-roti-amber"
+                placeholder="Buscar lomo, burger, pizza..."
+                class="w-full bg-transparent border-b border-white/25 focus:border-roti-amber pl-7 pr-3 py-2 text-sm text-white placeholder-roti-stone/60 focus:outline-none transition"
               />
-              <svg class="w-4 h-4 text-roti-stone absolute left-3.5 top-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
-              </svg>
+              <span class="text-roti-stone absolute left-0 top-2.5">
+                <${Icon} name="search" className="w-4 h-4" />
+              </span>
             </div>
           </div>
 
-          <!-- Category Filter Bar -->
-          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
+          <!-- Horizontal Typography Category Bar (Clean underline, wraps cleanly on desktop) -->
+          <div class="flex items-center md:flex-wrap gap-x-6 gap-y-2.5 overflow-x-auto md:overflow-visible no-scrollbar border-b border-white/15 pb-3">
             <button
               onClick=${() => setSelectedCat("all")}
-              class=${`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition border ${
+              class=${`shrink-0 text-sm sm:text-base pb-1 border-b-2 transition ${
                 selectedCat === "all"
-                  ? "bg-roti-amber text-roti-void border-roti-amber"
-                  : "bg-roti-card text-roti-stone border-white/10 hover:text-white"
+                  ? "font-display font-extrabold text-white border-roti-amber"
+                  : "font-medium text-roti-stone border-transparent hover:text-white"
               }`}
             >
-              Todas las categorías
+              Todas
             </button>
             ${categories.map(
               (cat) => html`
                 <button
                   key=${cat.id}
                   onClick=${() => setSelectedCat(cat.id)}
-                  class=${`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition border ${
+                  class=${`shrink-0 text-sm sm:text-base pb-1 border-b-2 transition ${
                     selectedCat === cat.id
-                      ? "bg-roti-amber text-roti-void border-roti-amber"
-                      : "bg-roti-card text-roti-stone border-white/10 hover:text-white"
+                      ? "font-display font-extrabold text-white border-roti-amber"
+                      : "font-medium text-roti-stone border-transparent hover:text-white"
                   }`}
                 >
                   ${cat.title}
@@ -336,127 +329,102 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
             )}
           </div>
 
-          <!-- Categories & Product Cards -->
-          <div class="space-y-10">
+          <!-- Dish Lists by Category (Clean borderless editorial rows) -->
+          <div class="space-y-12">
             ${filteredCategories.length === 0 &&
             html`
-              <div class="text-center py-12 bg-roti-card rounded-2xl border border-white/10">
-                <p class="text-roti-stone">No encontramos productos con "${search}".</p>
+              <div class="py-12 text-center border border-white/10">
+                <p class="text-roti-stone text-sm">No hay resultados para "${search}".</p>
                 <button
                   onClick=${() => {
                     setSearch("");
                     setSelectedCat("all");
                   }}
-                  class="mt-3 text-sm font-bold text-roti-amber hover:underline"
+                  class="mt-3 text-xs font-bold uppercase tracking-wider text-roti-amber hover:underline"
                 >
-                  Ver toda la carta
+                  Restablecer filtros
                 </button>
               </div>
             `}
 
             ${filteredCategories.map(
               (cat) => html`
-                <div key=${cat.id} class="space-y-4">
-                  <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-white/10 pb-2">
-                    <h3 class="font-display text-3xl text-white tracking-wide">${cat.title}</h3>
+                <div key=${cat.id} class="space-y-6">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-roti-cream uppercase">
+                      ${cat.title}
+                    </h3>
                     ${cat.description &&
-                    html`<span class="text-xs font-semibold text-roti-amber bg-roti-amber/10 px-3 py-1 rounded-full">${cat.description}</span>`}
+                    html`<span class="text-xs font-medium text-roti-amber">${cat.description}</span>`}
                   </div>
 
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
                     ${cat.items.map((p) => {
                       const hasVariants = p.variants && p.variants.length > 0;
+                      const baseOrFirstPrice = hasVariants ? p.variants[0].price : p.price;
                       return html`
-                        <div
-                          key=${p.id}
-                          class="bg-roti-card hover:bg-roti-elevated/80 border border-white/10 rounded-2xl p-4 flex gap-4 transition group"
-                        >
-                          <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 bg-roti-void">
+                        <div key=${p.id} class="flex items-start gap-4 sm:gap-5 group pb-6 border-b border-white/10">
+                          <div class="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 overflow-hidden bg-roti-espresso">
                             <img
-                              src=${p.image_url || "/static/images/burger-clasica.webp"}
+                              src=${p.image_url || "/static/images/lomo-argentino.webp"}
                               alt=${p.title}
-                              loading="lazy"
                               class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                             />
                             ${p.is_demo &&
                             html`
-                              <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-roti-ember text-[9px] font-extrabold text-white uppercase">
+                              <span class="absolute top-1 left-1 px-1.5 py-0.5 bg-roti-ember text-[9px] font-bold text-white uppercase">
                                 Demo
                               </span>
                             `}
                           </div>
 
-                          <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
-                            <div>
-                              <div class="flex items-start justify-between gap-2">
-                                <h4 class="font-bold text-base sm:text-lg text-white leading-snug">
-                                  ${p.title}
-                                </h4>
-                                ${!hasVariants &&
-                                html`
-                                  <span class="font-display text-xl text-roti-amber shrink-0">
-                                    ${p.price > 0 ? formatARS(p.price) : "A consultar"}
-                                  </span>
-                                `}
-                              </div>
-                              ${p.description &&
-                              html`<p class="text-xs sm:text-sm text-roti-stone mt-1 line-clamp-2">${p.description}</p>`}
-
-                              ${(p.ingredients || []).length > 0 &&
-                              html`
-                                <div class="flex flex-wrap gap-1 mt-2">
-                                  ${(p.ingredients || []).slice(0, 5).map(
-                                    (ing) => html`
-                                      <span key=${ing} class="text-[10px] px-2 py-0.5 rounded-md bg-white/5 text-roti-stone border border-white/5">
-                                        ${ing}
-                                      </span>
-                                    `
-                                  )}
-                                </div>
-                              `}
-
-                              ${hasVariants &&
-                              html`
-                                <div class="flex flex-wrap gap-2 mt-2">
-                                  ${p.variants.map(
-                                    (v) => html`
-                                      <span key=${v.name} class="text-xs font-semibold text-roti-cream bg-roti-void px-2.5 py-1 rounded-lg border border-white/10">
-                                        ${v.name}: <strong class="text-roti-amber">${formatARS(v.price)}</strong>
-                                      </span>
-                                    `
-                                  )}
-                                </div>
-                              `}
+                          <div class="flex-1 min-w-0 space-y-2">
+                            <div class="flex items-baseline justify-between gap-2">
+                              <h4 class="font-display font-bold text-base sm:text-lg text-white uppercase tracking-tight">
+                                ${p.title}
+                              </h4>
                             </div>
 
-                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                              <div class="flex items-center gap-2">
-                                ${!p.available
-                                  ? html`<span class="text-xs font-bold text-roti-ember">Sin stock temporal</span>`
-                                  : html`
+                            ${p.description &&
+                            html`<p class="text-xs text-roti-stone leading-relaxed line-clamp-2">${p.description}</p>`}
+
+                            ${hasVariants &&
+                            html`
+                              <p class="text-[11px] text-roti-cream/85 font-medium">
+                                ${p.variants.map((v) => `${v.name}: ${formatARS(v.price)}`).join("  ·  ")}
+                              </p>
+                            `}
+
+                            <div class="flex flex-wrap items-center gap-3 pt-1">
+                              ${!p.available
+                                ? html`<span class="text-xs font-semibold text-roti-ember">Sin stock temporal</span>`
+                                : html`
+                                    <button
+                                      onClick=${() => handleQuickAdd(p)}
+                                      class="px-4 py-1.5 rounded-full bg-roti-amber hover:bg-amber-400 text-roti-void font-extrabold text-xs transition"
+                                    >
+                                      ${hasVariants
+                                        ? `Elegir · Desde ${formatARS(baseOrFirstPrice)}`
+                                        : p.price > 0
+                                        ? `+ ${formatARS(p.price)}`
+                                        : "Consultar / Pedir"}
+                                    </button>
+                                    <button
+                                      onClick=${() => setModalProduct(p)}
+                                      class="text-xs font-medium text-roti-stone hover:text-white transition"
+                                    >
+                                      Personalizar / Notas
+                                    </button>
+                                    ${p.customizable &&
+                                    html`
                                       <button
-                                        onClick=${() => handleQuickAdd(p)}
-                                        class="px-3.5 py-1.5 rounded-xl bg-roti-green hover:bg-roti-greenGlow text-white text-xs font-bold transition"
+                                        onClick=${() => onOpenCustomizerWithBurger(p)}
+                                        class="text-xs font-medium text-roti-amber hover:underline transition"
                                       >
-                                        ${hasVariants ? "Elegir opción" : "+ Agregar"}
+                                        Armar por capas
                                       </button>
-                                      <button
-                                        onClick=${() => setModalProduct(p)}
-                                        class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-roti-stone hover:text-white text-xs font-semibold transition"
-                                      >
-                                        Notas / Quitar
-                                      </button>
-                                      ${p.customizable &&
-                                      html`
-                                        <button
-                                          onClick=${() => onOpenCustomizerWithBurger(p)}
-                                          class="px-3 py-1.5 rounded-xl bg-roti-amber/15 hover:bg-roti-amber/25 text-roti-amber text-xs font-semibold transition"
-                                        >
-                                          Armar similar
-                                        </button>
-                                      `}
                                     `}
-                              </div>
+                                  `}
                             </div>
                           </div>
                         </div>

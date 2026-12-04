@@ -1,9 +1,9 @@
-/* Roti Bombal — Dark Gourmet Editorial Styles & Customizer Layer Transitions */
+/* Roti Bombal — Editorial Studio Design System */
 
 :root {
-  --bg-void: #0e0603;
-  --bg-espresso: #180a05;
-  --bg-card: #21100a;
+  --bg-void: #111111;
+  --bg-espresso: #16110f;
+  --bg-card: #1b1512;
   --brand-green: #128a3b;
   --brand-amber: #f5a623;
   --brand-ember: #da532c;
@@ -20,29 +20,33 @@ html {
 html,
 body {
   background-color: var(--bg-void);
-  color: #faf5ef;
+  color: #f7f3ee;
   overflow-x: clip;
   max-width: 100%;
 }
 
-/* Subtle charcoal grain overlay */
-.bg-smoke-grid {
-  background-image:
-    radial-gradient(circle at 18% 12%, rgba(245, 166, 35, 0.08), transparent 40%),
-    radial-gradient(circle at 85% 80%, rgba(18, 138, 59, 0.09), transparent 42%);
+/* Subtle architectural grid lines & contour detail */
+.editorial-grid-lines {
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 25% 100%;
+}
+
+.topo-curves {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640' fill='none'%3E%3Cpath d='M-40 120C90 60 190 210 310 150C430 90 480 -20 620 40' stroke='%23ffffff' stroke-opacity='0.045' stroke-width='1'/%3E%3Cpath d='M-40 170C100 105 210 255 340 190C470 125 510 15 650 85' stroke='%23ffffff' stroke-opacity='0.04' stroke-width='1'/%3E%3Cpath d='M-40 220C110 155 225 300 360 235C495 170 540 60 670 135' stroke='%23ffffff' stroke-opacity='0.035' stroke-width='1'/%3E%3Cpath d='M-40 275C120 205 245 345 385 280C525 215 570 110 690 190' stroke='%23ffffff' stroke-opacity='0.03' stroke-width='1'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left top;
 }
 
 /* Custom thin dark scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #120704;
+  background: #0d0d0d;
 }
 ::-webkit-scrollbar-thumb {
-  background: #3d2116;
-  border-radius: 9999px;
+  background: #2f2925;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #f5a623;
@@ -56,11 +60,11 @@ body {
   scrollbar-width: none;
 }
 
-/* Subtle entrance animation */
-@keyframes fadeUpSoft {
+/* Discreet natural entrance */
+@keyframes fadeReveal {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -69,27 +73,26 @@ body {
 }
 
 .animate-fade-up {
-  animation: fadeUpSoft 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-fade-up-delay {
-  animation: fadeUpSoft 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  animation: fadeReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
 }
 
 /* Burger Customizer Layered Stack */
 .burger-stage {
-  background:
-    radial-gradient(circle at 50% 62%, rgba(245, 166, 35, 0.16), rgba(218, 83, 44, 0.06) 45%, transparent 72%);
+  background-image:
+    radial-gradient(circle at 50% 58%, rgba(245, 166, 35, 0.12), transparent 64%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 36px 36px, 36px 36px;
 }
 
 @keyframes layerDropIn {
   0% {
     opacity: 0;
-    transform: translateY(-22px) scale(0.92);
-  }
-  70% {
-    opacity: 1;
-    transform: translateY(3px) scale(1.02);
+    transform: translateY(-16px) scale(0.95);
   }
   100% {
     opacity: 1;
@@ -98,13 +101,13 @@ body {
 }
 
 .burger-layer-item {
-  animation: layerDropIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, margin 280ms ease;
-  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55));
+  animation: layerDropIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, margin 240ms ease;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
 }
 
 .burger-layer-item:hover {
-  transform: scale(1.03);
+  transform: scale(1.025);
 }
 
 /* Ruleta smooth rotation */

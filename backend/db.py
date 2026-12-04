@@ -228,9 +228,9 @@ def seed_initial_data(conn: sqlite3.Connection) -> None:
     if not _has_rows(conn, "categories"):
         # Exact categories from rotibombal.alacarta.online + clearly marked Demo Bebidas category
         categories = [
-            ("2d5542e9", "Hamburguesas", "Todas vienen con papas fritas.", 1, 1),
-            ("46250083", "Lomos", "Todos vienen con papas fritas.", 2, 1),
-            ("8d4d9f82", "Sándwich de Milanesa", "Clásico tucumano/mendocino al estilo Roti Bombal.", 3, 1),
+            ("46250083", "Lomos", "Todos vienen con papas fritas.", 1, 1),
+            ("2d5542e9", "Hamburguesas", "Todas vienen con papas fritas.", 2, 1),
+            ("8d4d9f82", "Sándwich de Milanesa", "Clásico al estilo Roti Bombal.", 3, 1),
             ("6c6a9a4a", "Milanesas al Plato", "Todas vienen con papas fritas.", 4, 1),
             ("chorilomo-cat", "Chorilomo", "Con queso gratinado, salsas de la casa y vegetales frescos.", 5, 1),
             ("papas-cat", "Papas Fritas", "Porciones de ½ kg y 1 kg para acompañar o compartir.", 6, 1),

@@ -102,7 +102,7 @@ function App() {
       }
       return [...prev, newItem];
     });
-    showToast(`✓ ${newItem.title} agregado al pedido`);
+    showToast(`${newItem.title} agregado al pedido`);
   };
 
   const updateCartQty = (index, delta) => {
@@ -160,7 +160,7 @@ function App() {
     bootstrap.products[0];
 
   return html`
-    <div class="min-h-screen bg-roti-void bg-smoke-grid text-roti-cream flex flex-col">
+    <div class="min-h-screen bg-roti-void text-roti-cream flex flex-col">
       <${Navbar}
         business=${bootstrap.business}
         cartCount=${cartCount}
@@ -179,23 +179,7 @@ function App() {
               />
             `
           : html`
-              <${Hero}
-                business=${bootstrap.business}
-                featuredBurger=${featuredBurger}
-                onOrderFeatured=${(p) =>
-                  addToCart({
-                    product_id: p.id,
-                    title: p.title,
-                    variant_name: "",
-                    quantity: 1,
-                    unit_price: p.price,
-                    image_url: p.image_url,
-                    customizations: [],
-                    removed_ingredients: [],
-                    notes: "",
-                  })
-                }
-              />
+              <${Hero} business=${bootstrap.business} />
 
               <${MenuSection}
                 categories=${bootstrap.categories}
@@ -259,7 +243,7 @@ function App() {
 
       ${toast &&
       html`
-        <div class="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 bg-roti-green text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-2xl shadow-2xl border border-white/20 animate-fade-up">
+        <div class="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 bg-roti-green text-white font-semibold text-xs px-4 py-3 rounded-md shadow-xl border border-white/15 animate-fade-up">
           ${toast}
         </div>
       `}

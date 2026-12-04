@@ -3,32 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Roti Bombal | Hamburguesas, Lomos al Disco y Personalizador — San Rafael, Mendoza</title>
-  <meta name="description" content="Roti Bombal — ¡Se prendieron las cocinas! Hamburguesas artesanales, lomos al disco, milanesas, papas con cheddar y personalizador por capas en San Rafael, Mendoza. Pedí por Take Away o Delivery." />
-  <meta name="keywords" content="Roti Bombal, hamburguesas San Rafael, lomos San Rafael Mendoza, hamburguesería artesanal, pedir hamburguesa WhatsApp, Bombal y San Juan" />
-  <meta name="theme-color" content="#120805" />
+  <title>Roti Bombal | Rotisería, Lomos al Disco, Hamburguesas y Cocina Urbana — San Rafael, Mendoza</title>
+  <meta name="description" content="Roti Bombal — ¡Se prendieron las cocinas! Lomos al disco, hamburguesas con papas fritas, sándwiches de milanesa, chorilomos, pizzas, empanadas y viandas diarias en San Rafael, Mendoza." />
+  <meta name="keywords" content="Roti Bombal, rotisería San Rafael, lomos al disco San Rafael, hamburguesas San Rafael Mendoza, milanesas, pizzas, empanadas, Domingo Bombal y San Juan" />
+  <meta name="theme-color" content="#111111" />
   <meta name="robots" content="index, follow" />
 
   <!-- Open Graph / Social -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Roti Bombal" />
   <meta property="og:title" content="Roti Bombal — ¡Se prendieron las cocinas! | San Rafael, Mendoza" />
-  <meta property="og:description" content="Hamburguesas con papas fritas, lomos al disco, armá tu hamburguesa a medida y hacé tu pedido directo por WhatsApp." />
-  <meta property="og:image" content="/static/images/hero-burger.webp" />
+  <meta property="og:description" content="Lomos de vacío al disco, hamburguesas, milanesas, pizzas, empanadas y viandas diarias. Armá tu burger por capas y pedí directo por WhatsApp." />
+  <meta property="og:image" content="/static/images/lomo-argentino.webp" />
   <meta property="og:locale" content="es_AR" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Roti Bombal | Hamburguesas & Lomos en San Rafael" />
-  <meta name="twitter:description" content="Armá tu Roti por capas, descubrí tu hamburguesa ideal y seguí tu pedido en vivo." />
-  <meta name="twitter:image" content="/static/images/hero-burger.webp" />
+  <meta name="twitter:title" content="Roti Bombal | Cocina al Disco y Plancha en San Rafael" />
+  <meta name="twitter:description" content="Lomos, hamburguesas, milanesas, pizzas, empanadas y viandas en San Rafael, Mendoza." />
+  <meta name="twitter:image" content="/static/images/lomo-argentino.webp" />
 
   <link rel="icon" type="image/svg+xml" href="/static/images/logo-rb.svg" />
 
-  <!-- Fonts: Bebas Neue (matching RB condensed identity) & Plus Jakarta Sans -->
+  <!-- Official Roti Bombal font pairing: Poppins (800/900 display) + Plus Jakarta Sans (clean UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet" />
 
   <!-- Local Vendored Tailwind & React 18 -->
   <script src="/assets/vendor/tailwind.min.js"></script>
@@ -39,20 +39,20 @@
         extend: {
           colors: {
             roti: {
-              void: '#0E0603',
-              espresso: '#180A05',
-              card: '#21100A',
-              elevated: '#2C160E',
+              void: '#111111',
+              espresso: '#16110F',
+              card: '#1B1512',
+              elevated: '#241C18',
               green: '#128A3B',
               greenGlow: '#17A34A',
               amber: '#F5A623',
               ember: '#DA532C',
-              cream: '#FAF5EF',
-              stone: '#B8A89E',
+              cream: '#F7F3EE',
+              stone: '#9C9188',
             }
           },
           fontFamily: {
-            display: ['"Bebas Neue"', 'Impact', 'sans-serif'],
+            display: ['"Poppins"', 'system-ui', 'sans-serif'],
             sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
           }
         }
@@ -68,7 +68,7 @@
       "@type": "Restaurant",
       "name": "Roti Bombal",
       "slogan": "¡SE PRENDIERON LAS COCINAS!",
-      "servesCuisine": ["Hamburguesas", "Lomos", "Milanesas", "Pizzas", "Empanadas"],
+      "servesCuisine": ["Lomos", "Hamburguesas", "Milanesas", "Pizzas", "Empanadas", "Rotisería"],
       "priceRange": "$$",
       "telephone": "+5492604099002",
       "address": {
@@ -90,11 +90,11 @@
     }
   </script>
 </head>
-<body class="bg-roti-void text-roti-cream font-sans antialiased selection:bg-roti-amber selection:text-roti-void overflow-x-hidden">
+<body class="bg-roti-void text-roti-cream font-sans antialiased selection:bg-roti-amber selection:text-roti-void">
   <div id="root">
     <div class="min-h-screen flex flex-col items-center justify-center bg-roti-void text-roti-cream p-6">
-      <img src="/static/images/logo-rb.svg" alt="Roti Bombal" class="w-20 h-20 mb-4 animate-pulse" />
-      <p class="font-display tracking-widest text-2xl text-roti-amber">PRENDIENDO LAS COCINAS...</p>
+      <img src="/static/images/logo-rb.svg" alt="Roti Bombal" class="w-16 h-16 mb-4" />
+      <p class="font-display font-bold tracking-widest text-sm uppercase text-roti-amber">Roti Bombal · Cargando carta...</p>
     </div>
   </div>
 
