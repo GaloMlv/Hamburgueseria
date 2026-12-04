@@ -1,30 +1,63 @@
 import { Icon } from "../icons.js";
 import { formatARS, html } from "../utils.js";
 
-const { useState } = window.React;
+const { useEffect, useRef, useState } = window.React;
+
+const SPANISH_WEEKDAYS = [
+  "Domingo",
+  "Lunes",
+  "Martes",
+  "Miércoles",
+  "Jueves",
+  "Viernes",
+  "Sábado",
+];
 
 export function Navbar({
   business,
   cartCount,
   cartSubtotal,
   onOpenCart,
+  onOpenOrderTracking,
   activeView,
   onNavigate,
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const isOpen = business?.is_currently_open;
+  const [hoursOpen, setHoursOpen] = useState(false);
+  const hoursRef = useRef(null);
+
+  const isOpen = Boolean(business?.is_currently_open);
+  const hoursList = business?.hours || [];
+  const todayName = SPANISH_WEEKDAYS[new Date().getDay()];
+  const todaySchedule = hoursList.find((h) => h.day === todayName) || hoursList[0];
+
+  useEffect(() => {
+    const onDocClick = (e) => {
+      if (hoursRef.current && !hoursRef.current.contains(e.target)) {
+        setHoursOpen(false);
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") setHoursOpen(false);
+    };
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
 
   const navItems = [
     { label: "Inicio", href: "#inicio" },
     { label: "La Carta", href: "#menu" },
-    { label: "Armar Burger", href: "#personalizador" },
-    { label: "Recomendador", href: "#recomendador" },
-    { label: "Seguimiento", href: "#seguimiento" },
+    { label: "Armar", href: "#personalizador" },
     { label: "El Local", href: "#local" },
   ];
 
   const handleNav = (item) => {
     setMobileMenuOpen(false);
+    setHoursOpen(false);
     if (activeView !== "store") {
       onNavigate("store", item.href);
     } else {
@@ -35,45 +68,101 @@ export function Navbar({
 
   return html`
     <header class="sticky top-0 z-40 bg-roti-void/95 backdrop-blur-sm border-b border-white/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
-        <!-- Brand Mark -->
-        <a
-          href="#inicio"
-          onClick=${(e) => {
-            e.preventDefault();
-            onNavigate("store", "#inicio");
-          }}
-          class="flex items-center gap-3 group min-w-0 flex-1 md:flex-initial md:shrink-0"
-        >
-          <img
-            src="/static/images/logo-rb.svg"
-            alt="Roti Bombal"
-            class="w-9 h-9 sm:w-11 sm:h-11 rounded-full border border-white/15 group-hover:border-roti-amber transition shrink-0"
-          />
-          <div class="leading-none min-w-0">
-            <div class="flex items-center gap-2.5">
-              <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-roti-cream truncate">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+        <!-- Brand Mark + Collapsible Open/Closed Hours Dropdown -->
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 md:flex-initial">
+          <a
+            href="#inicio"
+            onClick=${(e) => {
+              e.preventDefault();
+              onNavigate("store", "#inicio");
+            }}
+            class="flex items-center gap-2.5 sm:gap-3 group min-w-0"
+          >
+            <img
+              src="/static/images/logo-rb.svg"
+              alt="Roti Bombal"
+              class="w-8 h-8 sm:w-11 sm:h-11 rounded-full border border-white/15 group-hover:border-roti-amber transition shrink-0"
+            />
+            <div class="leading-none min-w-0">
+              <span class="font-display font-extrabold text-sm sm:text-xl tracking-tight text-roti-cream whitespace-nowrap block">
                 ROTI BOMBAL
               </span>
-              <span
-                class=${`hidden xl:inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border shrink-0 ${
-                  isOpen
-                    ? "border-roti-green/50 text-emerald-300"
-                    : "border-white/15 text-roti-stone"
-                }`}
-              >
-                <span class=${`w-1.5 h-1.5 rounded-full ${isOpen ? "bg-emerald-400" : "bg-roti-amber"}`}></span>
-                ${isOpen ? "Abierto" : "09:30 – 00:00"}
-              </span>
+              <p class="hidden sm:block text-[10px] text-roti-stone tracking-widest uppercase mt-1 truncate">
+                ${business?.slogan || "¡SE PRENDIERON LAS COCINAS!"}
+              </p>
             </div>
-            <p class="text-[10px] text-roti-stone tracking-widest uppercase mt-1 truncate">
-              ${business?.slogan || "¡SE PRENDIERON LAS COCINAS!"}
-            </p>
+          </a>
+
+          <!-- Interactive Open/Closed Status + Schedule Dropdown -->
+          <div class="relative shrink-0" ref=${hoursRef}>
+            <button
+              type="button"
+              onClick=${() => setHoursOpen((v) => !v)}
+              aria-expanded=${hoursOpen}
+              aria-label="Ver horarios de atención"
+              class=${`inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full border transition ${
+                isOpen
+                  ? "border-roti-green/50 bg-roti-green/10 text-emerald-300 hover:border-emerald-400"
+                  : "border-white/20 bg-white/5 text-roti-cream hover:border-roti-amber"
+              }`}
+            >
+              <span class=${`w-1.5 h-1.5 rounded-full ${isOpen ? "bg-emerald-400 animate-pulse" : "bg-roti-amber"}`}></span>
+              <span>${isOpen ? "Abierto" : "Cerrado"}</span>
+              <span class="hidden md:inline text-roti-stone/80 font-normal">
+                · ${todaySchedule?.enabled ? `${todaySchedule.open}–${todaySchedule.close}` : "Hoy cerrado"}
+              </span>
+              <svg class=${`w-3 h-3 transition-transform ${hoursOpen ? "rotate-180" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+
+            ${hoursOpen &&
+            html`
+              <div class="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-72 sm:w-80 bg-roti-espresso border border-white/15 shadow-2xl p-4 z-50 rounded-md animate-fade-up">
+                <div class="flex items-center justify-between border-b border-white/10 pb-2.5 mb-3">
+                  <div class="flex items-center gap-2">
+                    <span class=${`w-2 h-2 rounded-full ${isOpen ? "bg-emerald-400" : "bg-roti-ember"}`}></span>
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-white">
+                      ${isOpen ? "Cocina Abierta Ahora" : "Local Cerrado Ahora"}
+                    </p>
+                  </div>
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-roti-amber">
+                    San Rafael
+                  </span>
+                </div>
+
+                <div class="divide-y divide-white/5 text-xs">
+                  ${hoursList.map((h) => {
+                    const isToday = h.day === todayName;
+                    return html`
+                      <div
+                        key=${h.day}
+                        class=${`flex items-center justify-between py-2 px-2 rounded ${
+                          isToday ? "bg-roti-amber/10" : ""
+                        }`}
+                      >
+                        <span class=${isToday ? "font-bold text-roti-amber" : "text-roti-cream font-medium"}>
+                          ${h.day} ${isToday ? "(Hoy)" : ""}
+                        </span>
+                        <span class=${h.enabled ? "text-white font-semibold" : "text-roti-ember font-semibold"}>
+                          ${h.enabled ? `${h.open} a ${h.close} hs` : "Cerrado"}
+                        </span>
+                      </div>
+                    `;
+                  })}
+                </div>
+
+                <p class="text-[11px] text-roti-stone mt-3 pt-2 border-t border-white/10">
+                  ${business?.address || "Av. Domingo Bombal y San Juan"} · Delivery y Take Away
+                </p>
+              </div>
+            `}
           </div>
-        </a>
+        </div>
 
         <!-- Editorial Navigation Links -->
-        <nav class="hidden lg:flex items-center gap-6">
+        <nav class="hidden lg:flex items-center gap-5">
           ${navItems.map(
             (item) => html`
               <button
@@ -87,24 +176,20 @@ export function Navbar({
           )}
         </nav>
 
-        <!-- Actions -->
-        <div class="flex items-center gap-3 shrink-0">
+        <!-- Actions (NO Admin next to Cart — Admin stays inside dropdown/footer) -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
           <button
-            onClick=${() => onNavigate(activeView === "admin" ? "store" : "admin")}
-            class=${`hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase transition ${
-              activeView === "admin"
-                ? "text-roti-amber"
-                : "text-roti-stone hover:text-white"
-            }`}
-            title="Panel Administrativo"
+            type="button"
+            onClick=${() => handleNav({ href: "#recomendador" })}
+            class="hidden sm:inline-flex items-center gap-1.5 border border-white/25 hover:border-roti-amber text-roti-cream hover:text-roti-amber font-semibold px-3 py-2 rounded-full text-xs transition whitespace-nowrap"
           >
-            <${Icon} name="lock" className="w-3.5 h-3.5" />
-            <span>${activeView === "admin" ? "Ver Tienda" : "Admin"}</span>
+            <${Icon} name="compass" className="w-3.5 h-3.5 text-roti-amber" />
+            <span>¿No sabes qué pedir?</span>
           </button>
 
           <button
             onClick=${onOpenCart}
-            class="inline-flex items-center gap-2 bg-roti-amber hover:bg-amber-400 text-roti-void font-bold px-3.5 sm:px-4 py-2 rounded-full text-xs sm:text-sm transition active:scale-95"
+            class="inline-flex items-center gap-2 bg-roti-amber hover:bg-amber-400 text-roti-void font-bold px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm transition active:scale-95"
             aria-label="Abrir carrito"
           >
             <${Icon} name="bag" className="w-4 h-4" />
@@ -143,6 +228,23 @@ export function Navbar({
             `
           )}
           <button
+            onClick=${() => handleNav({ href: "#recomendador" })}
+            class="w-full text-left px-3 py-3 text-sm font-semibold text-roti-amber border-b border-white/5 flex items-center justify-between"
+          >
+            <span>¿No sabes qué pedir?</span>
+            <${Icon} name="compass" className="w-4 h-4" />
+          </button>
+          <button
+            onClick=${() => {
+              setMobileMenuOpen(false);
+              onOpenOrderTracking();
+            }}
+            class="w-full text-left px-3 py-3 text-sm font-semibold text-roti-cream hover:text-roti-amber border-b border-white/5 flex items-center justify-between"
+          >
+            <span>Estado del pedido</span>
+            <${Icon} name="bag" className="w-4 h-4 text-roti-stone" />
+          </button>
+          <button
             onClick=${() => {
               setMobileMenuOpen(false);
               onNavigate(activeView === "admin" ? "store" : "admin");
@@ -158,7 +260,7 @@ export function Navbar({
   `;
 }
 
-export function MobileBottomBar({ cartCount, cartSubtotal, onOpenCart, activeView }) {
+export function MobileBottomBar({ cartCount, cartSubtotal, onOpenCart, onOpenOrderTracking, activeView }) {
   if (activeView === "admin") return null;
 
   const jump = (sel) => {
@@ -176,18 +278,18 @@ export function MobileBottomBar({ cartCount, cartSubtotal, onOpenCart, activeVie
         <span>La Carta</span>
       </button>
       <button
-        onClick=${() => jump("#personalizador")}
+        onClick=${() => jump("#recomendador")}
         class="flex-1 py-1.5 text-[11px] font-semibold text-roti-stone hover:text-roti-amber flex flex-col items-center gap-1"
       >
-        <${Icon} name="layers" className="w-4 h-4" />
-        <span>Armar</span>
+        <${Icon} name="compass" className="w-4 h-4" />
+        <span>¿Qué pedir?</span>
       </button>
       <button
-        onClick=${() => jump("#seguimiento")}
+        onClick=${onOpenOrderTracking}
         class="flex-1 py-1.5 text-[11px] font-semibold text-roti-stone hover:text-white flex flex-col items-center gap-1"
       >
-        <${Icon} name="compass" className="w-4 h-4" />
-        <span>Seguir</span>
+        <${Icon} name="clock" className="w-4 h-4" />
+        <span>Estado</span>
       </button>
       <button
         onClick=${onOpenCart}

@@ -194,7 +194,7 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
     { id: "orders", label: `Pedidos (${data?.orders?.length || 0})` },
     { id: "products", label: `Productos (${data?.products?.length || 0})` },
     { id: "customizer", label: "Personalizador" },
-    { id: "promos", label: "Promos y Ruleta" },
+    { id: "promos", label: "Cupones Promo" },
     { id: "config", label: "Configuración Local" },
   ];
 
@@ -576,45 +576,16 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
           </div>
         `}
 
-        <!-- TAB 4: PROMOS & RULETA -->
+        <!-- TAB 4: PROMOS & CUPONES -->
         ${data &&
         tab === "promos" &&
         html`
           <div class="space-y-6">
-            <div class="bg-roti-card border border-white/10 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h2 class="font-display text-2xl text-white">HAMBURGUESA DESTACADA & RULETA PROMOCIONAL</h2>
-                <p class="text-xs text-roti-stone">Activá o desactivá la ruleta de beneficios y su límite diario de participación.</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-3">
-                <label class="flex items-center gap-2 text-xs font-bold text-white">
-                  <input
-                    type="checkbox"
-                    checked=${Boolean(wheelCfg.enabled)}
-                    onChange=${(e) =>
-                      saveSettings({ wheel_config: { ...wheelCfg, enabled: e.target.checked } })
-                    }
-                  />
-                  Ruleta activa
-                </label>
-                <div class="flex items-center gap-1.5 text-xs">
-                  <span>Límite/día:</span>
-                  <input
-                    type="number"
-                    min="1"
-                    max="10"
-                    value=${wheelCfg.daily_limit_per_client || 1}
-                    onInput=${(e) =>
-                      saveSettings({ wheel_config: { ...wheelCfg, daily_limit_per_client: Number(e.target.value) } })
-                    }
-                    class="w-16 rounded-lg bg-roti-void border border-white/15 px-2 py-1 text-white"
-                  />
-                </div>
-              </div>
-            </div>
-
             <div class="flex justify-between items-center">
-              <h3 class="font-display text-2xl text-white">PROMOCIONES</h3>
+              <div>
+                <h3 class="font-display text-2xl text-white">PROMOCIONES Y CÓDIGOS DE DESCUENTO</h3>
+                <p class="text-xs text-roti-stone">Administrá los cupones aplicables dentro del carrito de compras.</p>
+              </div>
               <button
                 onClick=${() =>
                   setEditingPromo({

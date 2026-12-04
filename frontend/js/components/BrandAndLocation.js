@@ -1,15 +1,6 @@
 import { Icon } from "../icons.js";
 import { html } from "../utils.js";
 
-const GALLERY_PHOTOS = [
-  { src: "/static/images/cocina-grill.webp", alt: "Cocina de Roti Bombal en acción" },
-  { src: "/static/images/lomo-argentino.webp", alt: "Lomo de vacío al disco con papas fritas" },
-  { src: "/static/images/milanesa-sandwich.webp", alt: "Sándwich de milanesa" },
-  { src: "/static/images/papas-cheddar.webp", alt: "Papas con cheddar y panceta" },
-  { src: "/static/images/pizzas.webp", alt: "Pizzas artesanales" },
-  { src: "/static/images/empanadas.webp", alt: "Empanadas de carne" },
-];
-
 export function BrandAndLocation({ business }) {
   const hours = business?.hours || [];
   const lat = business?.latitude ?? -34.612576;
@@ -19,54 +10,14 @@ export function BrandAndLocation({ business }) {
 
   return html`
     <section id="local" class="py-16 sm:py-24 bg-roti-espresso border-b border-white/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
-        <!-- Editorial Brand Story & Photo Mosaic -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div class="lg:col-span-5 space-y-5">
-            <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-amber">
-              07 · Nuestra Cocina
-            </p>
-            <h2 class="font-display font-black text-3xl sm:text-5xl text-white uppercase leading-[1.04]">
-              ${business?.slogan || "¡SE PRENDIERON LAS COCINAS!"}
-            </h2>
-            <p class="text-sm text-roti-stone leading-relaxed">
-              Roti Bombal combina rotisería tradicional con cocina de disco y plancha en San Rafael, Mendoza. Vacío al disco desmenuzado, 400 g de bife en lomos bestia, hamburguesas con papas fritas, sándwiches y platos de milanesa, chorilomo, pizzas y viandas diarias.
-            </p>
-            <div class="grid grid-cols-2 gap-6 pt-4 border-t border-white/10">
-              <div>
-                <p class="font-display font-bold text-lg text-roti-amber uppercase">Salsas de la casa</p>
-                <p class="text-xs text-roti-stone mt-1">Lactonesa y barbacoa propias en nuestros lomos, burgers y milanesas.</p>
-              </div>
-              <div>
-                <p class="font-display font-bold text-lg text-roti-greenGlow uppercase">Siempre con papas</p>
-                <p class="text-xs text-roti-stone mt-1">Todos los lomos, hamburguesas y milanesas al plato incluyen papas fritas.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            ${GALLERY_PHOTOS.map(
-              (item) => html`
-                <div key=${item.src} class="overflow-hidden bg-roti-void aspect-[4/3]">
-                  <img
-                    src=${item.src}
-                    alt=${item.alt}
-                    loading="lazy"
-                    class="w-full h-full object-cover hover:scale-105 transition duration-500"
-                  />
-                </div>
-              `
-            )}
-          </div>
-        </div>
-
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Location, Schedule & Map -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch border-t border-white/10 pt-14">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           <div class="lg:col-span-5 space-y-6 flex flex-col justify-between">
             <div class="space-y-5">
               <div>
                 <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-amber">
-                  Ubicación y Horarios
+                  05 · Ubicación y Horarios
                 </p>
                 <h3 class="font-display font-extrabold text-3xl text-white uppercase mt-1">
                   San Rafael, Mendoza
@@ -172,7 +123,7 @@ export function BrandAndLocation({ business }) {
   `;
 }
 
-export function Footer({ business, onNavigate }) {
+export function Footer({ business, onNavigate, onOpenOrderTracking }) {
   return html`
     <footer class="bg-roti-void pt-12 pb-24 md:pb-12 border-t border-white/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
@@ -186,8 +137,9 @@ export function Footer({ business, onNavigate }) {
 
         <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-roti-stone">
           <a href="#menu" class="hover:text-roti-amber transition">La Carta</a>
-          <a href="#personalizador" class="hover:text-roti-amber transition">Armar Burger</a>
-          <a href="#seguimiento" class="hover:text-roti-amber transition">Seguimiento</a>
+          <a href="#personalizador" class="hover:text-roti-amber transition">Armar Burger / Lomo</a>
+          <a href="#recomendador" class="hover:text-roti-amber transition">¿No sabes qué pedir?</a>
+          <button onClick=${onOpenOrderTracking} class="hover:text-roti-amber transition">Estado de pedido</button>
           <a href=${business?.instagram_url || "https://www.instagram.com/roti.bombal/"} target="_blank" rel="noopener noreferrer" class="hover:text-roti-amber transition">Instagram</a>
           <button onClick=${() => onNavigate("admin")} class="hover:text-roti-amber transition font-semibold">Admin</button>
         </div>

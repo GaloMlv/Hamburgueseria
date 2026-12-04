@@ -194,7 +194,7 @@ export function BurgerCustomizer({
     if (mode === "lomo") {
       list.push(lomoSize === "compartir" ? "Para compartir (2/3 personas)" : "Individual");
       list.push("Pan artesanal de Lomo");
-      layers.push({ id: "lomo-top", key: "lomo-bun-top", z: 40, label: "Pan artesanal de Lomo", marginBottom: "-16px" });
+      layers.push({ id: "lomo-top", key: "lomo-bun-top", z: 40, label: "Pan artesanal de Lomo", marginBottom: "-12px", widthCls: "w-full" });
     } else {
       const selectedBun =
         ingredients.find((i) => i.group_key === "pan" && (counts[i.id] || 0) > 0) ||
@@ -202,20 +202,28 @@ export function BurgerCustomizer({
       if (selectedBun) {
         price += Number(selectedBun.price || 0);
         list.push(selectedBun.name);
-        layers.push({ id: `top-${selectedBun.id}`, key: selectedBun.layer_key, z: 40, label: selectedBun.name, marginBottom: "-14px" });
+        layers.push({ id: `top-${selectedBun.id}`, key: selectedBun.layer_key, z: 40, label: selectedBun.name, marginBottom: "-10px", widthCls: "w-full" });
       }
     }
 
     for (const ing of ingredients.filter((i) => i.group_key === "salsa" && (counts[i.id] || 0) > 0)) {
       price += Number(ing.price || 0);
       list.push(ing.name);
-      layers.push({ id: `s-${ing.id}`, key: ing.layer_key, z: 35, label: ing.name, marginBottom: "-12px" });
+      layers.push({ id: `s-${ing.id}`, key: ing.layer_key, z: 35, label: ing.name, marginBottom: "-10px", widthCls: "w-[74%]" });
     }
 
     for (const ing of ingredients.filter((i) => i.group_key === "ingrediente" && (counts[i.id] || 0) > 0)) {
       price += Number(ing.price || 0);
       list.push(ing.name);
-      layers.push({ id: `v-${ing.id}`, key: ing.layer_key, z: 30, label: ing.name, marginBottom: "-14px" });
+      const isOnion = (ing.layer_key || "").includes("onion");
+      layers.push({
+        id: `v-${ing.id}`,
+        key: ing.layer_key,
+        z: 30,
+        label: ing.name,
+        marginBottom: "-12px",
+        widthCls: isOnion ? "w-[86%]" : "w-[96%]",
+      });
     }
 
     for (const ing of ingredients.filter((i) => i.group_key === "adicional" && (counts[i.id] || 0) > 0)) {
@@ -223,8 +231,16 @@ export function BurgerCustomizer({
       price += q * Number(ing.price || 0);
       list.push(q > 1 ? `${q}x ${ing.name}` : ing.name);
       if (ing.layer_key !== "extra-fries-cheddar") {
+        const isEgg = ing.layer_key === "egg";
         for (let k = 0; k < q; k++) {
-          layers.push({ id: `a-${ing.id}-${k}`, key: ing.layer_key, z: 25, label: ing.name, marginBottom: "-14px" });
+          layers.push({
+            id: `a-${ing.id}-${k}`,
+            key: ing.layer_key,
+            z: 25,
+            label: ing.name,
+            marginBottom: isEgg ? "-14px" : "-12px",
+            widthCls: isEgg ? "w-[82%]" : "w-[94%]",
+          });
         }
       }
     }
@@ -241,14 +257,14 @@ export function BurgerCustomizer({
         ingredients.find((i) => i.group_key === "lomo_carne" && (counts[i.id] || 0) > 0) ||
         ingredients.find((i) => i.group_key === "lomo_carne");
       if (activeCheeses[0]) {
-        layers.push({ id: "lomo-ch-0", key: activeCheeses[0].layer_key, z: 21, label: activeCheeses[0].name, marginBottom: "-14px" });
+        layers.push({ id: "lomo-ch-0", key: activeCheeses[0].layer_key, z: 21, label: activeCheeses[0].name, marginBottom: "-20px", widthCls: "w-[96%]" });
       }
       if (lomoMeat) {
         price += Number(lomoMeat.price || 0);
         list.push(lomoMeat.name);
-        layers.push({ id: `lm-${lomoMeat.id}`, key: lomoMeat.layer_key, z: 18, label: lomoMeat.name, marginBottom: "-14px" });
+        layers.push({ id: `lm-${lomoMeat.id}`, key: lomoMeat.layer_key, z: 18, label: lomoMeat.name, marginBottom: "-10px", widthCls: "w-[96%]" });
       }
-      layers.push({ id: "lomo-bottom", key: "lomo-bun-bottom", z: 1, label: "Base de pan de Lomo", marginBottom: "0px" });
+      layers.push({ id: "lomo-bottom", key: "lomo-bun-bottom", z: 1, label: "Base de pan de Lomo", marginBottom: "0px", widthCls: "w-full" });
     } else {
       const patty = ingredients.find((i) => i.group_key === "medallon");
       const pattyCount = patty ? Math.max(1, counts[patty.id] || 1) : 1;
@@ -265,15 +281,15 @@ export function BurgerCustomizer({
       for (let pIdx = 0; pIdx < pattyCount; pIdx++) {
         if (remainingCheeses[pIdx]) {
           const ch = remainingCheeses[pIdx];
-          layers.push({ id: `ch-${ch.id}-${pIdx}`, key: ch.layer_key, z: 20 - pIdx * 2, label: ch.name, marginBottom: "-14px" });
+          layers.push({ id: `ch-${ch.id}-${pIdx}`, key: ch.layer_key, z: 20 - pIdx * 2, label: ch.name, marginBottom: "-22px", widthCls: "w-[96%]" });
         }
-        layers.push({ id: `patty-${pIdx}`, key: "patty", z: 19 - pIdx * 2, label: "Medallón a la plancha", marginBottom: "-14px" });
+        layers.push({ id: `patty-${pIdx}`, key: "patty", z: 19 - pIdx * 2, label: "Medallón a la plancha", marginBottom: "-10px", widthCls: "w-[94%]" });
       }
       for (let extraIdx = pattyCount; extraIdx < remainingCheeses.length; extraIdx++) {
         const ch = remainingCheeses[extraIdx];
-        layers.push({ id: `ch-extra-${extraIdx}`, key: ch.layer_key, z: 22, label: ch.name, marginBottom: "-14px" });
+        layers.push({ id: `ch-extra-${extraIdx}`, key: ch.layer_key, z: 22, label: ch.name, marginBottom: "-20px", widthCls: "w-[96%]" });
       }
-      layers.push({ id: "bun-bottom", key: "bun-bottom", z: 1, label: "Base de pan tostado", marginBottom: "0px" });
+      layers.push({ id: "bun-bottom", key: "bun-bottom", z: 1, label: "Base de pan tostado", marginBottom: "0px", widthCls: "w-[96%]" });
     }
 
     return { totalPrice: price, selectedList: list, visualLayers: layers };
@@ -395,7 +411,7 @@ export function BurgerCustomizer({
                         alt=${layer.label}
                         title=${layer.label}
                         style=${{ zIndex: layer.z, marginBottom: layer.marginBottom }}
-                        class="burger-layer-item w-full h-auto select-none"
+                        class=${`burger-layer-item ${layer.widthCls || "w-full"} h-auto select-none`}
                       />
                     `
                   )}

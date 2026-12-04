@@ -1,12 +1,16 @@
 import { api } from "../api.js";
 import { Icon } from "../icons.js";
 import { buildWhatsAppOrderUrl, formatARS, html } from "../utils.js";
+import { OrderStatusPanel } from "./OrderTracker.js";
 
 const { useEffect, useState } = window.React;
 
 export function CartDrawer({
   open,
   onClose,
+  activeTab = "cart",
+  onChangeTab,
+  trackOrderId,
   items,
   business,
   appliedPromoCode,
@@ -90,28 +94,57 @@ export function CartDrawer({
         class="w-full max-w-lg bg-roti-espresso border-l border-white/15 h-full flex flex-col shadow-2xl"
         onClick=${(e) => e.stopPropagation()}
       >
-        <div class="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between bg-roti-void">
-          <div class="flex items-center gap-3">
-            <img src="/static/images/logo-rb.svg" alt="RB" class="w-8 h-8 rounded-full" />
-            <div>
-              <h2 class="font-display font-extrabold text-xl text-white uppercase">Tu Pedido</h2>
-              <p class="text-[11px] text-roti-stone">${items.length} ítem(s) seleccionados</p>
+        <div class="p-4 sm:p-5 border-b border-white/10 bg-roti-void space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <img src="/static/images/logo-rb.svg" alt="RB" class="w-8 h-8 rounded-full" />
+              <div>
+                <h2 class="font-display font-extrabold text-xl text-white uppercase">Tu Pedido</h2>
+                <p class="text-[11px] text-roti-stone">${items.length} ítem(s) en carrito</p>
+              </div>
             </div>
+            <button
+              onClick=${() => {
+                setConfirmedOrder(null);
+                onClose();
+              }}
+              class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center"
+              aria-label="Cerrar carrito"
+            >
+              <${Icon} name="x" className="w-4 h-4" />
+            </button>
           </div>
-          <button
-            onClick=${() => {
-              setConfirmedOrder(null);
-              onClose();
-            }}
-            class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center"
-            aria-label="Cerrar carrito"
-          >
-            <${Icon} name="x" className="w-4 h-4" />
-          </button>
+
+          <div class="grid grid-cols-2 gap-1.5 bg-roti-espresso p-1 rounded-md border border-white/10">
+            <button
+              type="button"
+              onClick=${() => onChangeTab && onChangeTab("cart")}
+              class=${`py-2 px-3 rounded text-xs font-bold uppercase tracking-wider transition ${
+                activeTab === "cart"
+                  ? "bg-roti-amber text-roti-void"
+                  : "text-roti-stone hover:text-white"
+              }`}
+            >
+              Carrito (${items.length})
+            </button>
+            <button
+              type="button"
+              onClick=${() => onChangeTab && onChangeTab("tracking")}
+              class=${`py-2 px-3 rounded text-xs font-bold uppercase tracking-wider transition ${
+                activeTab === "tracking"
+                  ? "bg-roti-green text-white"
+                  : "text-roti-stone hover:text-white"
+              }`}
+            >
+              Estado del pedido
+            </button>
+          </div>
         </div>
 
         <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-6">
-          ${confirmedOrder
+          ${activeTab === "tracking"
+            ? html`<${OrderStatusPanel} initialOrderId=${trackOrderId || confirmedOrder?.id || "RB-DEMO1"} />`
+            : confirmedOrder
             ? html`
                 <div class="bg-roti-void border border-roti-green/50 p-6 space-y-5 text-center animate-fade-up">
                   <div class="w-12 h-12 rounded-full bg-roti-green/20 border border-roti-green text-emerald-300 flex items-center justify-center mx-auto">
@@ -148,14 +181,12 @@ export function CartDrawer({
                     <button
                       onClick=${() => {
                         const trackId = confirmedOrder.id;
-                        setConfirmedOrder(null);
-                        onClose();
-                        document.querySelector("#seguimiento")?.scrollIntoView({ behavior: "smooth" });
                         if (onOrderCreated) onOrderCreated(trackId);
+                        if (onChangeTab) onChangeTab("tracking");
                       }}
                       class="w-full py-3 px-4 rounded-md border border-white/15 hover:border-roti-amber text-xs font-bold text-roti-amber transition"
                     >
-                      Ver seguimiento en vivo (${confirmedOrder.id})
+                      Ver estado del pedido (${confirmedOrder.id})
                     </button>
                   </div>
 
@@ -239,7 +270,7 @@ export function CartDrawer({
                       type="text"
                       value=${promoInput}
                       onInput=${(e) => setPromoInput(e.target.value.toUpperCase())}
-                      placeholder="Ej: ROTI12 o RULETA10"
+                      placeholder="Ej: ROTI12"
                       class="flex-1 rounded-md bg-roti-espresso border border-white/15 px-3 py-2 text-xs font-mono uppercase text-white focus:outline-none focus:border-roti-amber"
                     />
                     <button
@@ -402,7 +433,8 @@ export function CartDrawer({
               `}
         </div>
 
-        ${!confirmedOrder &&
+        ${activeTab === "cart" &&
+        !confirmedOrder &&
         items.length > 0 &&
         html`
           <div class="p-4 sm:p-5 border-t border-white/10 bg-roti-void space-y-3">

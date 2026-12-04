@@ -7,7 +7,6 @@ import { CartDrawer } from "./components/CartDrawer.js";
 import { Hero } from "./components/Hero.js";
 import { MenuSection } from "./components/MenuSection.js";
 import { MobileBottomBar, Navbar } from "./components/Navbar.js";
-import { OrderTracker } from "./components/OrderTracker.js";
 import { PromosAndWheel } from "./components/PromosAndWheel.js";
 import { html } from "./utils.js";
 
@@ -30,6 +29,7 @@ function App() {
     }
   });
   const [cartOpen, setCartOpen] = useState(false);
+  const [cartTab, setCartTab] = useState("cart"); // "cart" | "tracking"
   const [presetBurger, setPresetBurger] = useState(null);
   const [appliedPromoCode, setAppliedPromoCode] = useState("");
   const [trackOrderId, setTrackOrderId] = useState(() => {
@@ -61,7 +61,8 @@ function App() {
     if (window.location.pathname.startsWith("/personalizar")) {
       setTimeout(() => document.querySelector("#personalizador")?.scrollIntoView({ behavior: "smooth" }), 350);
     } else if (window.location.pathname.startsWith("/seguimiento") || window.location.search.includes("track=")) {
-      setTimeout(() => document.querySelector("#seguimiento")?.scrollIntoView({ behavior: "smooth" }), 350);
+      setCartTab("tracking");
+      setCartOpen(true);
     }
   }, [bootstrap]);
 
@@ -127,8 +128,14 @@ function App() {
 
   const handleApplyPromoCode = (code) => {
     setAppliedPromoCode(code);
+    setCartTab("cart");
     setCartOpen(true);
     showToast(`Cupón ${code} listo para aplicar en tu pedido`);
+  };
+
+  const openCartDrawer = (tabName = "cart") => {
+    setCartTab(tabName);
+    setCartOpen(true);
   };
 
   if (loadError) {
@@ -165,7 +172,8 @@ function App() {
         business=${bootstrap.business}
         cartCount=${cartCount}
         cartSubtotal=${cartSubtotal}
-        onOpenCart=${() => setCartOpen(true)}
+        onOpenCart=${() => openCartDrawer("cart")}
+        onOpenOrderTracking=${() => openCartDrawer("tracking")}
         activeView=${activeView}
         onNavigate=${handleNavigate}
       />
@@ -204,27 +212,27 @@ function App() {
 
               <${PromosAndWheel}
                 promotions=${bootstrap.promotions}
-                products=${bootstrap.products}
-                featuredBurgerId=${bootstrap.featured_burger_id}
-                wheelConfig=${bootstrap.wheel_config}
-                wheelPrizes=${bootstrap.wheel_prizes}
                 onApplyPromoCode=${handleApplyPromoCode}
-                onAddToCart=${addToCart}
               />
-
-              <${OrderTracker} initialOrderId=${trackOrderId} />
 
               <${BrandAndLocation} business=${bootstrap.business} />
             `}
       </main>
 
       ${activeView !== "admin" &&
-      html`<${Footer} business=${bootstrap.business} onNavigate=${handleNavigate} />`}
+      html`
+        <${Footer}
+          business=${bootstrap.business}
+          onNavigate=${handleNavigate}
+          onOpenOrderTracking=${() => openCartDrawer("tracking")}
+        />
+      `}
 
       <${MobileBottomBar}
         cartCount=${cartCount}
         cartSubtotal=${cartSubtotal}
-        onOpenCart=${() => setCartOpen(true)}
+        onOpenCart=${() => openCartDrawer("cart")}
+        onOpenOrderTracking=${() => openCartDrawer("tracking")}
         activeView=${activeView}
         onNavigate=${handleNavigate}
       />
@@ -232,6 +240,9 @@ function App() {
       <${CartDrawer}
         open=${cartOpen}
         onClose=${() => setCartOpen(false)}
+        activeTab=${cartTab}
+        onChangeTab=${setCartTab}
+        trackOrderId=${trackOrderId}
         items=${cart}
         business=${bootstrap.business}
         appliedPromoCode=${appliedPromoCode}

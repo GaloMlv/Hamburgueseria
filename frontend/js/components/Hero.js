@@ -56,7 +56,7 @@ export function Hero({ business }) {
 
             <h1 class="font-display font-black text-4xl sm:text-5xl xl:text-[3.4rem] leading-[1.02] tracking-tight text-roti-cream uppercase">
               <span class="block">Lomos al disco.</span>
-              <span class="block">Burgers y minutas.</span>
+              <span class="block">Burgers y viandas.</span>
               <span class="block text-roti-amber">A la plancha.</span>
             </h1>
 
