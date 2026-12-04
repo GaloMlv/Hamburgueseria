@@ -67,10 +67,10 @@ export function Hero({ business }) {
             </p>
 
             <!-- Crisp Editorial CTAs -->
-            <div class="flex flex-wrap items-center gap-3.5 pt-2">
+            <div class="flex flex-wrap items-center gap-3 pt-2">
               <button
                 onClick=${() => scrollTo("#menu")}
-                class="inline-flex items-center gap-2.5 bg-roti-amber hover:bg-amber-400 text-roti-void font-bold text-sm px-6 py-3.5 rounded-md transition"
+                class="inline-flex items-center gap-2 bg-roti-amber hover:bg-amber-400 text-roti-void font-bold text-sm px-5 py-3.5 rounded-md transition"
               >
                 <span>Ver la carta</span>
                 <${Icon} name="arrow-right" className="w-4 h-4" />
@@ -78,9 +78,17 @@ export function Hero({ business }) {
 
               <button
                 onClick=${() => scrollTo("#personalizador")}
-                class="inline-flex items-center gap-2.5 bg-transparent hover:bg-white/5 text-roti-cream border border-white/25 hover:border-roti-amber font-semibold text-sm px-6 py-3.5 rounded-md transition"
+                class="inline-flex items-center gap-2 bg-transparent hover:bg-white/5 text-roti-cream border border-white/25 hover:border-roti-amber font-semibold text-sm px-5 py-3.5 rounded-md transition"
               >
                 <span>Armar mi burger</span>
+              </button>
+
+              <button
+                onClick=${() => scrollTo("#recomendador")}
+                class="inline-flex items-center gap-2 bg-roti-espresso hover:bg-white/10 text-roti-amber border border-roti-amber/40 hover:border-roti-amber font-semibold text-sm px-5 py-3.5 rounded-md transition"
+              >
+                <${Icon} name="compass" className="w-4 h-4" />
+                <span>¿No sabes qué pedir?</span>
               </button>
             </div>
 

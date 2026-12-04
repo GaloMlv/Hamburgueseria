@@ -2,7 +2,6 @@ import { Icon } from "../icons.js";
 import { html } from "../utils.js";
 
 export function BrandAndLocation({ business }) {
-  const hours = business?.hours || [];
   const lat = business?.latitude ?? -34.612576;
   const lng = business?.longitude ?? -68.329232;
   const waDigits = String(business?.whatsapp || "+5492604099002").replace(/\D/g, "");
@@ -11,13 +10,13 @@ export function BrandAndLocation({ business }) {
   return html`
     <section id="local" class="py-16 sm:py-24 bg-roti-espresso border-b border-white/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Location, Schedule & Map -->
+        <!-- Location, Contact & Map -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           <div class="lg:col-span-5 space-y-6 flex flex-col justify-between">
             <div class="space-y-5">
               <div>
                 <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-amber">
-                  05 · Ubicación y Horarios
+                  05 · Ubicación y Contacto
                 </p>
                 <h3 class="font-display font-extrabold text-3xl text-white uppercase mt-1">
                   San Rafael, Mendoza
@@ -51,22 +50,6 @@ export function BrandAndLocation({ business }) {
                       Pagos: ${(business?.payment_methods || []).join(" · ")}
                     </p>
                   </div>
-                </div>
-              </div>
-
-              <div class="pt-4 border-t border-white/10">
-                <p class="text-[11px] font-bold uppercase tracking-widest text-roti-stone mb-2.5">Horarios oficiales</p>
-                <div class="divide-y divide-white/5 text-xs">
-                  ${hours.map(
-                    (h) => html`
-                      <div key=${h.day} class="flex items-center justify-between py-1.5">
-                        <span class="font-medium text-roti-cream">${h.day}</span>
-                        <span class=${h.enabled ? "text-roti-amber font-semibold" : "text-roti-ember font-semibold"}>
-                          ${h.enabled ? `${h.open} a ${h.close} hs` : "Cerrado"}
-                        </span>
-                      </div>
-                    `
-                  )}
                 </div>
               </div>
             </div>

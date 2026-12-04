@@ -101,15 +101,15 @@ export function Navbar({
               onClick=${() => setHoursOpen((v) => !v)}
               aria-expanded=${hoursOpen}
               aria-label="Ver horarios de atención"
-              class=${`inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full border transition ${
+              class=${`inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border transition ${
                 isOpen
-                  ? "border-roti-green/50 bg-roti-green/10 text-emerald-300 hover:border-emerald-400"
-                  : "border-white/20 bg-white/5 text-roti-cream hover:border-roti-amber"
+                  ? "border-emerald-500/60 bg-emerald-600/20 text-emerald-300 hover:border-emerald-400"
+                  : "border-red-500/60 bg-red-600/20 text-red-300 hover:border-red-400"
               }`}
             >
-              <span class=${`w-1.5 h-1.5 rounded-full ${isOpen ? "bg-emerald-400 animate-pulse" : "bg-roti-amber"}`}></span>
+              <span class=${`w-1.5 h-1.5 rounded-full ${isOpen ? "bg-emerald-400 animate-pulse" : "bg-red-500"}`}></span>
               <span>${isOpen ? "Abierto" : "Cerrado"}</span>
-              <span class="hidden md:inline text-roti-stone/80 font-normal">
+              <span class="hidden md:inline text-white/75 font-normal">
                 · ${todaySchedule?.enabled ? `${todaySchedule.open}–${todaySchedule.close}` : "Hoy cerrado"}
               </span>
               <svg class=${`w-3 h-3 transition-transform ${hoursOpen ? "rotate-180" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -122,8 +122,8 @@ export function Navbar({
               <div class="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-72 sm:w-80 bg-roti-espresso border border-white/15 shadow-2xl p-4 z-50 rounded-md animate-fade-up">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2.5 mb-3">
                   <div class="flex items-center gap-2">
-                    <span class=${`w-2 h-2 rounded-full ${isOpen ? "bg-emerald-400" : "bg-roti-ember"}`}></span>
-                    <p class="text-xs font-extrabold uppercase tracking-wider text-white">
+                    <span class=${`w-2 h-2 rounded-full ${isOpen ? "bg-emerald-400" : "bg-red-500"}`}></span>
+                    <p class=${`text-xs font-extrabold uppercase tracking-wider ${isOpen ? "text-emerald-300" : "text-red-300"}`}>
                       ${isOpen ? "Cocina Abierta Ahora" : "Local Cerrado Ahora"}
                     </p>
                   </div>
@@ -178,15 +178,6 @@ export function Navbar({
 
         <!-- Actions (NO Admin next to Cart — Admin stays inside dropdown/footer) -->
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <button
-            type="button"
-            onClick=${() => handleNav({ href: "#recomendador" })}
-            class="hidden sm:inline-flex items-center gap-1.5 border border-white/25 hover:border-roti-amber text-roti-cream hover:text-roti-amber font-semibold px-3 py-2 rounded-full text-xs transition whitespace-nowrap"
-          >
-            <${Icon} name="compass" className="w-3.5 h-3.5 text-roti-amber" />
-            <span>¿No sabes qué pedir?</span>
-          </button>
-
           <button
             onClick=${onOpenCart}
             class="inline-flex items-center gap-2 bg-roti-amber hover:bg-amber-400 text-roti-void font-bold px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm transition active:scale-95"

@@ -295,6 +295,55 @@ export function BurgerCustomizer({
     return { totalPrice: price, selectedList: list, visualLayers: layers };
   }, [ingredients, counts, mode, lomoSize, burgerBasePrice, lomoBasePrice, lomoShareExtra]);
 
+  const previewPhoto = useMemo(() => {
+    if (mode === "lomo") {
+      if ((counts["lomo-carne-bife"] || 0) > 0) {
+        return {
+          src: "/static/images/lomo-bife-studio.webp",
+          alt: "Lomo Roti Custom · 400 g de Bife a la plancha",
+          tag: lomoSize === "compartir" ? "400 g de Bife · XL Para compartir" : "400 g de Bife a la plancha",
+        };
+      }
+      return {
+        src: "/static/images/lomo-argentino.webp",
+        alt: "Lomo Roti Custom · Vacío al disco desmenuzado",
+        tag: lomoSize === "compartir" ? "Vacío al disco · XL Para compartir" : "Vacío al disco desmenuzado",
+      };
+    }
+
+    const patties = counts["patty-carne"] || 1;
+    const hasBacon = (counts["add-panceta"] || 0) > 0;
+    const hasEgg = (counts["add-huevo"] || 0) > 0;
+    const cheddarCount = counts["cheese-cheddar"] || 0;
+
+    if (patties >= 3 || cheddarCount >= 3) {
+      return {
+        src: "/static/images/burger-verdadera.webp",
+        alt: "Roti Custom triple / cheddar",
+        tag: `${patties}x Medallón · Triple Cheddar & Grill`,
+      };
+    }
+    if (patties >= 2 || hasBacon) {
+      return {
+        src: "/static/images/burger-copada.webp",
+        alt: "Roti Custom doble con panceta y cheddar",
+        tag: `${patties}x Medallón · Doble Plancha`,
+      };
+    }
+    if (hasEgg || (counts["add-jamon"] || 0) > 0) {
+      return {
+        src: "/static/images/burger-clasica.webp",
+        alt: "Roti Custom clásica completa con huevo y jamón",
+        tag: "Clásica Completa · A la plancha",
+      };
+    }
+    return {
+      src: "/static/images/hero-burger.webp",
+      alt: "Roti Custom artesanal",
+      tag: "Edición Simple · A la plancha",
+    };
+  }, [mode, lomoSize, counts]);
+
   const handleAddCustom = () => {
     const selectedIds = Object.keys(counts).filter((id) => counts[id] > 0);
     const title =
@@ -318,7 +367,7 @@ export function BurgerCustomizer({
           : `${counts["patty-carne"] || 1} medallón(es) · Con papas fritas`,
       quantity: 1,
       unit_price: totalPrice,
-      image_url: mode === "lomo" ? "/static/images/lomo-argentino.webp" : "/static/images/hero-burger.webp",
+      image_url: previewPhoto.src,
       ingredient_ids: selectedIds,
       ingredient_counts: counts,
       customizations: selectedList,
@@ -389,33 +438,56 @@ export function BurgerCustomizer({
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <!-- Left Sticky Visual Stage (Scales up physically when Lomo is chosen!) -->
+          <!-- Left Sticky Visual Stage (Real Dark-Studio Photography + Live Layer Stack Summary) -->
           <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
-            <div class="burger-stage border border-white/10 p-5 sm:p-7 space-y-6 bg-roti-void">
-              <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-roti-stone">
-                <span>${mode === "lomo" ? "Formato Lomo · Vista real" : "Formato Hamburguesa · Vista real"}</span>
-                <span class="text-roti-amber font-semibold">${visualLayers.length} capas</span>
+            <div class="burger-stage border border-white/10 p-5 sm:p-6 space-y-5 bg-roti-void">
+              <div class="flex items-center justify-between gap-2 text-[11px] uppercase tracking-widest text-roti-stone">
+                <span>${mode === "lomo" ? "Formato Lomo · Tamaño Grande" : "Formato Hamburguesa"}</span>
+                <span class="text-roti-amber font-semibold">${visualLayers.length} capas activas</span>
               </div>
 
-              <div class="min-h-[260px] sm:min-h-[340px] flex flex-col items-center justify-center py-4 px-2 overflow-hidden">
+              <!-- Real Full Studio Dish Photo (Expands noticeably wider/larger for Lomo & Compartir) -->
+              <div class="flex flex-col items-center justify-center py-2 overflow-hidden">
                 <div
-                  class=${`w-full flex flex-col items-center transition-all duration-300 ${
-                    mode === "lomo" ? "max-w-[340px] sm:max-w-[390px]" : "max-w-[245px] sm:max-w-[280px]"
+                  class=${`relative w-full overflow-hidden rounded-lg bg-roti-void border border-white/10 transition-all duration-300 ${
+                    mode === "lomo"
+                      ? lomoSize === "compartir"
+                        ? "max-w-full aspect-[4/3] scale-[1.01]"
+                        : "max-w-[380px] aspect-[4/3]"
+                      : "max-w-[300px] aspect-square"
                   }`}
                 >
-                  ${visualLayers.map(
-                    (layer) => html`
-                      <img
-                        key=${layer.id}
-                        src=${`/static/images/layers/${layer.key}.png`}
-                        alt=${layer.label}
-                        title=${layer.label}
-                        style=${{ zIndex: layer.z, marginBottom: layer.marginBottom }}
-                        class=${`burger-layer-item ${layer.widthCls || "w-full"} h-auto select-none`}
-                      />
-                    `
-                  )}
+                  <img
+                    key=${previewPhoto.src}
+                    src=${previewPhoto.src}
+                    alt=${previewPhoto.alt}
+                    class="w-full h-full object-cover object-center transition duration-500 animate-fade-up"
+                  />
+                  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/15"></div>
+                  <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-black/70 text-roti-amber border border-roti-amber/35 backdrop-blur-sm">
+                      ${previewPhoto.tag}
+                    </span>
+                    ${mode === "lomo" &&
+                    lomoSize === "compartir" &&
+                    html`<span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-1 rounded bg-roti-amber text-roti-void">XL 2/3 pers.</span>`}
+                  </div>
                 </div>
+              </div>
+
+              <!-- Structured Active Layers Chips (from top bun to bottom bun) -->
+              <div class="flex flex-wrap gap-1.5">
+                ${visualLayers.map(
+                  (layer) => html`
+                    <span
+                      key=${layer.id}
+                      class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded bg-roti-espresso border border-white/10 text-roti-cream"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full bg-roti-amber"></span>
+                      <span>${layer.label}</span>
+                    </span>
+                  `
+                )}
               </div>
 
               <div class="pt-5 border-t border-white/10 space-y-4">
@@ -524,7 +596,7 @@ export function BurgerCustomizer({
                             }`}
                           >
                             <div class="flex items-center gap-2.5 min-w-0">
-                              <img src=${`/static/images/layers/${ing.layer_key}.png`} alt="" class="w-10 h-6 object-contain shrink-0" />
+                              <span class=${`w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? "bg-roti-amber" : "bg-white/20"}`}></span>
                               <span class="text-sm font-semibold truncate">${ing.name}</span>
                             </div>
                             <span class="text-xs font-bold text-roti-amber shrink-0">
@@ -545,7 +617,7 @@ export function BurgerCustomizer({
                             }`}
                           >
                             <div class="flex items-center gap-2.5 min-w-0">
-                              <img src=${`/static/images/layers/${ing.layer_key}.png`} alt="" class="w-10 h-6 object-contain shrink-0" />
+                              <span class=${`w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? "bg-roti-amber" : "bg-white/20"}`}></span>
                               <div class="min-w-0">
                                 <p class="text-sm font-semibold truncate">${ing.name}</p>
                                 <p class="text-[11px] text-roti-amber">
@@ -591,7 +663,7 @@ export function BurgerCustomizer({
                           }`}
                         >
                           <div class="flex items-center gap-2.5 min-w-0">
-                            <img src=${`/static/images/layers/${ing.layer_key}.png`} alt="" class="w-10 h-5 object-contain shrink-0" />
+                            <span class=${`w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? "bg-emerald-400" : ing.is_default ? "bg-roti-ember" : "bg-white/20"}`}></span>
                             <div class="min-w-0">
                               <p class="text-sm font-semibold truncate">${ing.name}</p>
                               ${ing.is_default && !isActive && html`<p class="text-[10px] text-orange-300">Quitado (tocar para incluir)</p>`}

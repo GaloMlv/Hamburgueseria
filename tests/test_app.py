@@ -176,6 +176,7 @@ class RotiBombalTests(unittest.TestCase):
             "/static/images/pizzas.webp",
             "/static/images/papas-clasicas.webp",
             "/static/images/bebida-gaseosa.webp",
+            "/static/images/lomo-bife-studio.webp",
             "/static/images/layers/cheddar.png",
             "/static/images/layers/lomo-bun-top.png",
             "/static/images/layers/lomo-vacio.png",
