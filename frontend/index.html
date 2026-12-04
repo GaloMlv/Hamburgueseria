@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es-AR" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Roti Bombal | Hamburguesas, Lomos al Disco y Personalizador — San Rafael, Mendoza</title>
+  <meta name="description" content="Roti Bombal — ¡Se prendieron las cocinas! Hamburguesas artesanales, lomos al disco, milanesas, papas con cheddar y personalizador por capas en San Rafael, Mendoza. Pedí por Take Away o Delivery." />
+  <meta name="keywords" content="Roti Bombal, hamburguesas San Rafael, lomos San Rafael Mendoza, hamburguesería artesanal, pedir hamburguesa WhatsApp, Bombal y San Juan" />
+  <meta name="theme-color" content="#120805" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Roti Bombal" />
+  <meta property="og:title" content="Roti Bombal — ¡Se prendieron las cocinas! | San Rafael, Mendoza" />
+  <meta property="og:description" content="Hamburguesas con papas fritas, lomos al disco, armá tu hamburguesa a medida y hacé tu pedido directo por WhatsApp." />
+  <meta property="og:image" content="/static/images/hero-burger.webp" />
+  <meta property="og:locale" content="es_AR" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Roti Bombal | Hamburguesas & Lomos en San Rafael" />
+  <meta name="twitter:description" content="Armá tu Roti por capas, descubrí tu hamburguesa ideal y seguí tu pedido en vivo." />
+  <meta name="twitter:image" content="/static/images/hero-burger.webp" />
+
+  <link rel="icon" type="image/svg+xml" href="/static/images/logo-rb.svg" />
+
+  <!-- Fonts: Bebas Neue (matching RB condensed identity) & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Local Vendored Tailwind & React 18 -->
+  <script src="/assets/vendor/tailwind.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            roti: {
+              void: '#0E0603',
+              espresso: '#180A05',
+              card: '#21100A',
+              elevated: '#2C160E',
+              green: '#128A3B',
+              greenGlow: '#17A34A',
+              amber: '#F5A623',
+              ember: '#DA532C',
+              cream: '#FAF5EF',
+              stone: '#B8A89E',
+            }
+          },
+          fontFamily: {
+            display: ['"Bebas Neue"', 'Impact', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+
+  <!-- Structured Data (Restaurant Schema) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Restaurant",
+      "name": "Roti Bombal",
+      "slogan": "¡SE PRENDIERON LAS COCINAS!",
+      "servesCuisine": ["Hamburguesas", "Lomos", "Milanesas", "Pizzas", "Empanadas"],
+      "priceRange": "$$",
+      "telephone": "+5492604099002",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Zona Av. Domingo Bombal y San Juan",
+        "addressLocality": "San Rafael",
+        "addressRegion": "Mendoza",
+        "addressCountry": "AR"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": -34.612576,
+        "longitude": -68.329232
+      },
+      "sameAs": [
+        "https://www.instagram.com/roti.bombal/",
+        "https://rotibombal.alacarta.online"
+      ]
+    }
+  </script>
+</head>
+<body class="bg-roti-void text-roti-cream font-sans antialiased selection:bg-roti-amber selection:text-roti-void overflow-x-hidden">
+  <div id="root">
+    <div class="min-h-screen flex flex-col items-center justify-center bg-roti-void text-roti-cream p-6">
+      <img src="/static/images/logo-rb.svg" alt="Roti Bombal" class="w-20 h-20 mb-4 animate-pulse" />
+      <p class="font-display tracking-widest text-2xl text-roti-amber">PRENDIENDO LAS COCINAS...</p>
+    </div>
+  </div>
+
+  <script src="/assets/vendor/react.production.min.js"></script>
+  <script src="/assets/vendor/react-dom.production.min.js"></script>
+  <script src="/assets/vendor/htm.umd.js"></script>
+  <script type="module" src="/assets/js/main.js"></script>
+</body>
+</html>

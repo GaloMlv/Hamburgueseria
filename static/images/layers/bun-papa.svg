@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 110">
+  <defs>
+    <linearGradient id="papaTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6CB77"/>
+      <stop offset="60%" stop-color="#DFA13C"/>
+      <stop offset="100%" stop-color="#AC6F1B"/>
+    </linearGradient>
+  </defs>
+  <path d="M28 92 C28 32, 110 12, 210 12 C310 12, 392 32, 392 92 C392 102, 375 105, 210 105 C45 105, 28 102, 28 92 Z" fill="url(#papaTop)"/>
+  <ellipse cx="165" cy="40" rx="75" ry="18" fill="#FFF0BD" opacity="0.45"/>
+</svg>

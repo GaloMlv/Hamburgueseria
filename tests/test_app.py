@@ -1,0 +1,149 @@
+"""
+End-to-end HTTP integration tests for Roti Bombal API, Security, Orders, and Tracking.
+Spins up the real Starlette/Uvicorn ASGI server on localhost and tests via requests.Session.
+"""
+
+import os
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+
+import requests
+import uvicorn
+
+_tmp_db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+_tmp_db.close()
+os.environ["ROTI_DB_PATH"] = _tmp_db.name
+os.environ["ROTI_ADMIN_PASSWORD"] = "TestSecret2026!"
+
+from backend.server import app  # noqa: E402
+
+TEST_PORT = 18089
+BASE_URL = f"http://127.0.0.1:{TEST_PORT}"
+
+
+class RotiBombalTests(unittest.TestCase):
+    server: uvicorn.Server
+    thread: threading.Thread
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        config = uvicorn.Config(app, host="127.0.0.1", port=TEST_PORT, log_level="warning")
+        cls.server = uvicorn.Server(config)
+        cls.thread = threading.Thread(target=cls.server.run, daemon=True)
+        cls.thread.start()
+        for _ in range(40):
+            try:
+                r = requests.get(f"{BASE_URL}/api/health", timeout=0.5)
+                if r.status_code == 200:
+                    return
+            except Exception:
+                time.sleep(0.1)
+        raise RuntimeError("Uvicorn test server failed to start")
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.server.should_exit = True
+        cls.thread.join(timeout=3)
+        try:
+            Path(_tmp_db.name).unlink(missing_ok=True)
+        except Exception:
+            pass
+
+    def test_bootstrap_contains_real_menu_and_business(self) -> None:
+        res = requests.get(f"{BASE_URL}/api/bootstrap", timeout=5)
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(data["business"]["name"], "Roti Bombal")
+        self.assertEqual(data["business"]["whatsapp"], "+5492604099002")
+        titles = {p["title"] for p in data["products"]}
+        for expected in (
+            "Simple",
+            "Tranqui",
+            "Copada",
+            "Verdadera",
+            "Lomo Copado",
+            "Chorilomo",
+            "Papas con cheddar y panceta",
+        ):
+            self.assertIn(expected, titles)
+        self.assertGreaterEqual(len(data["customizer_ingredients"]), 15)
+
+    def test_admin_requires_authentication(self) -> None:
+        res = requests.get(f"{BASE_URL}/api/admin/dashboard", timeout=5)
+        self.assertEqual(res.status_code, 401)
+        bad = requests.post(f"{BASE_URL}/api/admin/login", json={"password": "wrong"}, timeout=5)
+        self.assertEqual(bad.status_code, 401)
+
+    def test_order_creation_tracking_and_admin_status_flow(self) -> None:
+        session = requests.Session()
+        order_res = session.post(
+            f"{BASE_URL}/api/orders",
+            json={
+                "customer_name": "Juan Pérez",
+                "customer_phone": "2604551234",
+                "delivery_mode": "Delivery",
+                "delivery_address": "Av. Bombal 350, San Rafael",
+                "schedule_type": "Lo Antes Posible",
+                "payment_method": "Efectivo",
+                "observations": "Sin sal en las papas",
+                "items": [
+                    {"product_id": "ae1debc6", "quantity": 1},
+                    {
+                        "is_custom_burger": True,
+                        "title": "Roti Custom",
+                        "quantity": 1,
+                        "ingredient_ids": ["bun-brioche", "patty-carne", "cheese-cheddar", "add-panceta"],
+                        "ingredient_counts": {"patty-carne": 2, "cheese-cheddar": 2, "add-panceta": 1},
+                        "removed_ingredients": ["Lechuga"],
+                    },
+                ],
+            },
+            timeout=5,
+        )
+        self.assertEqual(order_res.status_code, 201)
+        order = order_res.json()["order"]
+        order_id = order["id"]
+        # Copada (13000) + Custom(7500 + 2200 extra patty + 2*900 cheddar + 1400 bacon = 12900) = 25900
+        self.assertEqual(order["subtotal"], 25900)
+        self.assertEqual(order["status"], "Pendiente")
+
+        track_res = session.get(f"{BASE_URL}/api/orders/{order_id}", timeout=5)
+        self.assertEqual(track_res.status_code, 200)
+        tracked = track_res.json()["order"]
+        self.assertNotIn("delivery_address", tracked)
+        self.assertNotIn("customer_phone", tracked)
+        self.assertEqual(tracked["status"], "Pendiente")
+
+        login_res = session.post(f"{BASE_URL}/api/admin/login", json={"password": "TestSecret2026!"}, timeout=5)
+        self.assertEqual(login_res.status_code, 200)
+        patch_res = session.patch(
+            f"{BASE_URL}/api/admin/orders/{order_id}/status",
+            json={"status": "Listo"},
+            timeout=5,
+        )
+        self.assertEqual(patch_res.status_code, 200)
+
+        track_res2 = requests.get(f"{BASE_URL}/api/orders/{order_id}", timeout=5)
+        self.assertEqual(track_res2.json()["order"]["status"], "Listo")
+
+    def test_wheel_daily_limit(self) -> None:
+        cid = "test-client-abc"
+        r1 = requests.post(f"{BASE_URL}/api/wheel/spin", json={"client_id": cid}, timeout=5)
+        self.assertEqual(r1.status_code, 200)
+        self.assertTrue(r1.json()["ok"])
+        r2 = requests.post(f"{BASE_URL}/api/wheel/spin", json={"client_id": cid}, timeout=5)
+        self.assertEqual(r2.status_code, 429)
+
+    def test_spa_and_static_assets_served(self) -> None:
+        self.assertEqual(requests.get(f"{BASE_URL}/", timeout=5).status_code, 200)
+        self.assertEqual(requests.get(f"{BASE_URL}/admin", timeout=5).status_code, 200)
+        self.assertEqual(requests.get(f"{BASE_URL}/static/images/logo-rb.svg", timeout=5).status_code, 200)
+        self.assertEqual(requests.get(f"{BASE_URL}/static/images/hero-burger.webp", timeout=5).status_code, 200)
+        self.assertEqual(requests.get(f"{BASE_URL}/static/images/layers/cheddar.svg", timeout=5).status_code, 200)
+
+
+if __name__ == "__main__":
+    unittest.main()

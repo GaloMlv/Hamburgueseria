@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 110">
+  <defs>
+    <linearGradient id="sesamoTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DC8D3C"/>
+      <stop offset="65%" stop-color="#B8641B"/>
+      <stop offset="100%" stop-color="#7F3B09"/>
+    </linearGradient>
+  </defs>
+  <path d="M26 92 C26 28, 108 8, 210 8 C312 8, 394 28, 394 92 C394 102, 376 105, 210 105 C44 105, 26 102, 26 92 Z" fill="url(#sesamoTop)"/>
+  <g fill="#FFF3D6" opacity="0.92">
+    <ellipse cx="120" cy="42" rx="6" ry="3" transform="rotate(-18 120 42)"/>
+    <ellipse cx="160" cy="28" rx="6" ry="3" transform="rotate(14 160 28)"/>
+    <ellipse cx="206" cy="24" rx="6" ry="3" transform="rotate(-6 206 24)"/>
+    <ellipse cx="255" cy="30" rx="6" ry="3" transform="rotate(20 255 30)"/>
+    <ellipse cx="300" cy="44" rx="6" ry="3" transform="rotate(-14 300 44)"/>
+    <ellipse cx="145" cy="58" rx="6" ry="3" transform="rotate(10 145 58)"/>
+    <ellipse cx="192" cy="48" rx="6" ry="3" transform="rotate(-20 192 48)"/>
+    <ellipse cx="238" cy="52" rx="6" ry="3" transform="rotate(12 238 52)"/>
+    <ellipse cx="282" cy="60" rx="6" ry="3" transform="rotate(-12 282 60)"/>
+    <ellipse cx="95" cy="64" rx="6" ry="3" transform="rotate(22 95 64)"/>
+    <ellipse cx="326" cy="64" rx="6" ry="3" transform="rotate(-24 326 64)"/>
+  </g>
+</svg>

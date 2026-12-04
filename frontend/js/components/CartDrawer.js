@@ -1,0 +1,442 @@
+import { api } from "../api.js";
+import { buildWhatsAppOrderUrl, formatARS, html } from "../utils.js";
+
+const { useEffect, useState } = window.React;
+
+export function CartDrawer({
+  open,
+  onClose,
+  items,
+  business,
+  appliedPromoCode,
+  onUpdateQty,
+  onRemoveItem,
+  onClearCart,
+  onOrderCreated,
+}) {
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [deliveryMode, setDeliveryMode] = useState("Delivery");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [scheduleType, setScheduleType] = useState("Lo Antes Posible");
+  const [scheduleTime, setScheduleTime] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("Efectivo");
+  const [observations, setObservations] = useState("");
+  const [promoInput, setPromoInput] = useState(appliedPromoCode || "");
+  const [promoState, setPromoState] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [confirmedOrder, setConfirmedOrder] = useState(null);
+
+  const subtotal = items.reduce((acc, it) => acc + Number(it.unit_price || 0) * Number(it.quantity || 1), 0);
+  const deliveryFee = deliveryMode === "Delivery" ? Number(business?.delivery_fee || 0) : 0;
+  const discount = promoState?.valid ? Number(promoState.discount_amount || 0) : 0;
+  const total = Math.max(0, subtotal - discount + deliveryFee);
+
+  useEffect(() => {
+    if (appliedPromoCode) {
+      setPromoInput(appliedPromoCode);
+      validateCode(appliedPromoCode);
+    }
+  }, [appliedPromoCode, subtotal]);
+
+  const validateCode = async (codeToCheck) => {
+    const clean = (codeToCheck || promoInput).trim().toUpperCase();
+    if (!clean) {
+      setPromoState(null);
+      return;
+    }
+    try {
+      const res = await api.validatePromo(clean, subtotal);
+      setPromoState(res);
+    } catch (err) {
+      setPromoState({ valid: false, discount_amount: 0, message: err.message });
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setSubmitting(true);
+    try {
+      const res = await api.createOrder({
+        customer_name: customerName,
+        customer_phone: customerPhone,
+        delivery_mode: deliveryMode,
+        delivery_address: deliveryAddress,
+        schedule_type: scheduleType,
+        schedule_time: scheduleTime,
+        payment_method: paymentMethod,
+        observations,
+        promo_code: promoState?.valid ? promoState.code : "",
+        items,
+      });
+      setConfirmedOrder(res.order);
+      onClearCart();
+      if (onOrderCreated) onOrderCreated(res.order.id);
+    } catch (err) {
+      setError(err.message || "No pudimos registrar el pedido.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (!open) return null;
+
+  return html`
+    <div class="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm" onClick=${onClose}>
+      <aside
+        class="w-full max-w-lg bg-roti-espresso border-l border-white/15 h-full flex flex-col shadow-2xl"
+        onClick=${(e) => e.stopPropagation()}
+      >
+        <!-- Drawer Header -->
+        <div class="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between bg-roti-void">
+          <div class="flex items-center gap-2.5">
+            <img src="/static/images/logo-rb.svg" alt="RB" class="w-8 h-8 rounded-full" />
+            <div>
+              <h2 class="font-display text-2xl text-white">TU PEDIDO</h2>
+              <p class="text-[11px] text-roti-stone">${items.length} ítem(s) en tu carrito</p>
+            </div>
+          </div>
+          <button
+            onClick=${() => {
+              setConfirmedOrder(null);
+              onClose();
+            }}
+            class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center"
+            aria-label="Cerrar carrito"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Drawer Body -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-6">
+          ${confirmedOrder
+            ? html`
+                <div class="bg-roti-card border border-roti-green/50 rounded-3xl p-6 space-y-5 text-center animate-fade-up">
+                  <div class="w-14 h-14 rounded-full bg-roti-green/20 border border-roti-green text-emerald-300 flex items-center justify-center text-2xl mx-auto">
+                    ✓
+                  </div>
+                  <div class="space-y-1">
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-roti-amber">
+                      Pedido registrado · Pendiente de confirmación
+                    </span>
+                    <h3 class="font-display text-4xl text-white">${confirmedOrder.id}</h3>
+                    <p class="text-xs text-roti-stone leading-relaxed">
+                      Tu pedido se guardó en nuestro sistema. Para que la cocina lo tome y confirme el tiempo de entrega, envialo ahora por WhatsApp:
+                    </p>
+                  </div>
+
+                  <div class="bg-roti-void rounded-2xl p-4 text-left text-xs space-y-1.5 border border-white/10">
+                    <p><strong class="text-roti-stone">Cliente:</strong> ${confirmedOrder.customer_name}</p>
+                    <p><strong class="text-roti-stone">Modalidad:</strong> ${confirmedOrder.delivery_mode}</p>
+                    ${confirmedOrder.delivery_address &&
+                    html`<p><strong class="text-roti-stone">Dirección:</strong> ${confirmedOrder.delivery_address}</p>`}
+                    <p><strong class="text-roti-stone">Total estimado:</strong> <span class="text-roti-amber font-bold">${formatARS(confirmedOrder.total)}</span></p>
+                  </div>
+
+                  <div class="space-y-2.5">
+                    <a
+                      href=${buildWhatsAppOrderUrl(confirmedOrder, business)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="w-full py-4 px-5 rounded-2xl bg-roti-green hover:bg-roti-greenGlow text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-xl shadow-roti-green/25 transition"
+                    >
+                      <span>📲 Enviar pedido por WhatsApp</span>
+                    </a>
+                    <button
+                      onClick=${() => {
+                        const trackId = confirmedOrder.id;
+                        setConfirmedOrder(null);
+                        onClose();
+                        const el = document.querySelector("#seguimiento");
+                        if (el) el.scrollIntoView({ behavior: "smooth" });
+                        if (onOrderCreated) onOrderCreated(trackId);
+                      }}
+                      class="w-full py-3 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-roti-amber transition"
+                    >
+                      Ver seguimiento en vivo (${confirmedOrder.id})
+                    </button>
+                  </div>
+
+                  <p class="text-[11px] text-roti-stone/80">
+                    Nota: El pedido queda confirmado recién cuando el local responde tu mensaje de WhatsApp.
+                  </p>
+                </div>
+              `
+            : items.length === 0
+            ? html`
+                <div class="text-center py-16 space-y-4">
+                  <p class="text-4xl">🍔</p>
+                  <h3 class="font-display text-3xl text-white">TU CARRITO ESTÁ VACÍO</h3>
+                  <p class="text-sm text-roti-stone max-w-xs mx-auto">
+                    Elegí una burger de nuestra carta o armá la tuya por capas en el personalizador.
+                  </p>
+                  <button
+                    onClick=${onClose}
+                    class="px-5 py-2.5 rounded-xl bg-roti-amber text-roti-void font-extrabold text-xs"
+                  >
+                    Explorar el menú
+                  </button>
+                </div>
+              `
+            : html`
+                <!-- Cart Items List -->
+                <div class="space-y-3">
+                  ${items.map(
+                    (it, idx) => html`
+                      <div key=${idx} class="bg-roti-card border border-white/10 rounded-2xl p-3.5 flex gap-3">
+                        <img
+                          src=${it.image_url || "/static/images/burger-clasica.webp"}
+                          alt=${it.title}
+                          class="w-16 h-16 rounded-xl object-cover shrink-0 bg-roti-void"
+                        />
+                        <div class="flex-1 min-w-0 space-y-1">
+                          <div class="flex items-start justify-between gap-2">
+                            <h4 class="font-bold text-sm text-white leading-tight">
+                              ${it.title} ${it.variant_name ? `(${it.variant_name})` : ""}
+                            </h4>
+                            <button
+                              onClick=${() => onRemoveItem(idx)}
+                              class="text-xs text-roti-stone hover:text-roti-ember"
+                              title="Eliminar"
+                            >
+                              ✕
+                            </button>
+                          </div>
+
+                          ${it.customizations?.length > 0 &&
+                          html`<p class="text-[11px] text-roti-amber line-clamp-2">Con: ${it.customizations.join(", ")}</p>`}
+                          ${it.removed_ingredients?.length > 0 &&
+                          html`<p class="text-[11px] text-orange-300">Sin: ${it.removed_ingredients.join(", ")}</p>`}
+                          ${it.notes &&
+                          html`<p class="text-[11px] text-roti-stone italic">“${it.notes}”</p>`}
+
+                          <div class="flex items-center justify-between pt-1.5">
+                            <div class="inline-flex items-center rounded-lg bg-roti-void border border-white/15">
+                              <button onClick=${() => onUpdateQty(idx, -1)} class="px-2.5 py-0.5 text-sm font-bold text-roti-stone hover:text-white">-</button>
+                              <span class="px-2 text-xs font-extrabold text-white">${it.quantity}</span>
+                              <button onClick=${() => onUpdateQty(idx, 1)} class="px-2.5 py-0.5 text-sm font-bold text-white">+</button>
+                            </div>
+                            <span class="font-display text-xl text-roti-amber">
+                              ${it.unit_price > 0 ? formatARS(it.unit_price * it.quantity) : "A confirmar"}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    `
+                  )}
+                </div>
+
+                <!-- Promo Code -->
+                <div class="bg-roti-card border border-white/10 rounded-2xl p-3.5 space-y-2">
+                  <label class="block text-[11px] font-bold uppercase tracking-wider text-roti-stone">
+                    Código promocional
+                  </label>
+                  <div class="flex gap-2">
+                    <input
+                      type="text"
+                      value=${promoInput}
+                      onInput=${(e) => setPromoInput(e.target.value.toUpperCase())}
+                      placeholder="Ej: ROTI12 o RULETA10"
+                      class="flex-1 rounded-xl bg-roti-void border border-white/15 px-3 py-2 text-xs font-mono uppercase text-white focus:outline-none focus:border-roti-amber"
+                    />
+                    <button
+                      type="button"
+                      onClick=${() => validateCode(promoInput)}
+                      class="px-4 py-2 rounded-xl bg-white/10 hover:bg-roti-amber hover:text-roti-void text-xs font-bold text-white transition"
+                    >
+                      Aplicar
+                    </button>
+                  </div>
+                  ${promoState &&
+                  html`
+                    <p class=${`text-xs font-semibold ${promoState.valid ? "text-emerald-300" : "text-orange-300"}`}>
+                      ${promoState.valid ? `✓ ${promoState.label}: -${formatARS(promoState.discount_amount)}` : promoState.message}
+                    </p>
+                  `}
+                </div>
+
+                <!-- Checkout Form -->
+                <form id="checkout-form" onSubmit=${handleSubmit} class="space-y-4">
+                  <h3 class="font-display text-2xl text-white border-b border-white/10 pb-1">DATOS PARA EL PEDIDO</h3>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-semibold text-roti-stone mb-1">Nombre completo *</label>
+                      <input
+                        type="text"
+                        required
+                        value=${customerName}
+                        onInput=${(e) => setCustomerName(e.target.value)}
+                        placeholder="Tu nombre"
+                        class="w-full rounded-xl bg-roti-card border border-white/15 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-roti-amber"
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-roti-stone mb-1">Teléfono / WhatsApp *</label>
+                      <input
+                        type="tel"
+                        required
+                        value=${customerPhone}
+                        onInput=${(e) => setCustomerPhone(e.target.value)}
+                        placeholder="Ej: 2604..."
+                        class="w-full rounded-xl bg-roti-card border border-white/15 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-roti-amber"
+                      />
+                    </div>
+                  </div>
+
+                  <!-- Delivery vs Take Away -->
+                  <div>
+                    <label class="block text-xs font-semibold text-roti-stone mb-1.5">Modalidad de entrega *</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                      ${["Delivery", "Take Away"].map(
+                        (mode) => html`
+                          <button
+                            type="button"
+                            key=${mode}
+                            onClick=${() => setDeliveryMode(mode)}
+                            class=${`p-3 rounded-xl border text-left transition ${
+                              deliveryMode === mode
+                                ? "border-roti-amber bg-roti-amber/15 text-white"
+                                : "border-white/10 bg-roti-card text-roti-stone"
+                            }`}
+                          >
+                            <p class="text-sm font-bold">${mode === "Delivery" ? "🛵 Delivery" : "🏪 Take Away"}</p>
+                            <p class="text-[11px] opacity-80">
+                              ${mode === "Delivery"
+                                ? business?.delivery_fee > 0
+                                  ? `Envío ${formatARS(business.delivery_fee)}`
+                                  : "Envío $0 / a confirmar"
+                                : "Retiro en el local"}
+                            </p>
+                          </button>
+                        `
+                      )}
+                    </div>
+                  </div>
+
+                  ${deliveryMode === "Delivery"
+                    ? html`
+                        <div>
+                          <label class="block text-xs font-semibold text-roti-stone mb-1">Dirección completa en San Rafael *</label>
+                          <input
+                            type="text"
+                            required
+                            value=${deliveryAddress}
+                            onInput=${(e) => setDeliveryAddress(e.target.value)}
+                            placeholder="Calle, altura, piso/depto, referencias"
+                            class="w-full rounded-xl bg-roti-card border border-white/15 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-roti-amber"
+                          />
+                        </div>
+                      `
+                    : html`
+                        <div class="p-3 rounded-xl bg-roti-card border border-roti-green/40 text-xs space-y-1">
+                          <p class="font-bold text-emerald-300">Retiro en local Roti Bombal</p>
+                          <p class="text-roti-cream">${business?.address}</p>
+                          <p class="text-roti-stone">Horario: Lunes a Domingo de 09:30 a 00:00 hs</p>
+                        </div>
+                      `}
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-xs font-semibold text-roti-stone mb-1">¿Cuándo lo querés?</label>
+                      <select
+                        value=${scheduleType}
+                        onChange=${(e) => setScheduleType(e.target.value)}
+                        class="w-full rounded-xl bg-roti-card border border-white/15 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-roti-amber"
+                      >
+                        <option value="Lo Antes Posible">Lo Antes Posible</option>
+                        <option value="En una fecha y hora">Programar horario</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-semibold text-roti-stone mb-1">Forma de pago</label>
+                      <select
+                        value=${paymentMethod}
+                        onChange=${(e) => setPaymentMethod(e.target.value)}
+                        class="w-full rounded-xl bg-roti-card border border-white/15 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-roti-amber"
+                      >
+                        ${(business?.payment_methods || ["Efectivo", "Tarjeta de Débito", "Tarjeta de Crédito"]).map(
+                          (pm) => html`<option key=${pm} value=${pm}>${pm}</option>`
+                        )}
+                      </select>
+                    </div>
+                  </div>
+
+                  ${scheduleType === "En una fecha y hora" &&
+                  html`
+                    <div>
+                      <label class="block text-xs font-semibold text-roti-stone mb-1">Horario deseado</label>
+                      <input
+                        type="text"
+                        value=${scheduleTime}
+                        onInput=${(e) => setScheduleTime(e.target.value)}
+                        placeholder="Ej: Hoy 21:30 hs"
+                        class="w-full rounded-xl bg-roti-card border border-white/15 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-roti-amber"
+                      />
+                    </div>
+                  `}
+
+                  <div>
+                    <label class="block text-xs font-semibold text-roti-stone mb-1">Observaciones del pedido</label>
+                    <textarea
+                      rows="2"
+                      value=${observations}
+                      onInput=${(e) => setObservations(e.target.value)}
+                      placeholder="Aclaraciones sobre pago, timbre, aderezos..."
+                      class="w-full rounded-xl bg-roti-card border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-roti-amber"
+                    ></textarea>
+                  </div>
+
+                  ${error &&
+                  html`<p class="text-xs font-bold text-orange-300 bg-roti-ember/20 border border-roti-ember/40 p-2.5 rounded-xl">${error}</p>`}
+                </form>
+              `}
+        </div>
+
+        <!-- Drawer Footer Totals & Confirm -->
+        ${!confirmedOrder &&
+        items.length > 0 &&
+        html`
+          <div class="p-4 sm:p-5 border-t border-white/10 bg-roti-void space-y-3">
+            <div class="space-y-1 text-xs text-roti-stone">
+              <div class="flex justify-between">
+                <span>Subtotal</span>
+                <span class="text-white font-semibold">${formatARS(subtotal)}</span>
+              </div>
+              ${discount > 0 &&
+              html`
+                <div class="flex justify-between text-emerald-300">
+                  <span>Descuento (${promoState.code})</span>
+                  <span>-${formatARS(discount)}</span>
+                </div>
+              `}
+              ${deliveryMode === "Delivery" &&
+              html`
+                <div class="flex justify-between">
+                  <span>Costo de envío</span>
+                  <span>${deliveryFee > 0 ? formatARS(deliveryFee) : "$0 (según zona)"}</span>
+                </div>
+              `}
+              <div class="flex justify-between items-baseline pt-2 border-t border-white/10">
+                <span class="font-display text-2xl text-white">TOTAL</span>
+                <span class="font-display text-3xl text-roti-amber">${formatARS(total)}</span>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              form="checkout-form"
+              disabled=${submitting}
+              class="w-full py-3.5 px-5 rounded-2xl bg-roti-green hover:bg-roti-greenGlow disabled:opacity-50 text-white font-extrabold text-sm transition shadow-lg shadow-roti-green/25"
+            >
+              ${submitting ? "Registrando pedido..." : "Confirmar y generar WhatsApp →"}
+            </button>
+          </div>
+        `}
+      </aside>
+    </div>
+  `;
+}

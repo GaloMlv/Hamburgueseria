@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <radialGradient id="rbBg" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#361409"/>
+      <stop offset="100%" stop-color="#1E0903"/>
+    </radialGradient>
+  </defs>
+  <circle cx="100" cy="100" r="96" fill="url(#rbBg)" stroke="#F5A623" stroke-opacity="0.22" stroke-width="3"/>
+  <!-- White Grill Spatula -->
+  <g fill="#FFFFFF" transform="translate(45, 58)">
+    <rect x="0" y="0" width="28" height="36" rx="5"/>
+    <rect x="6" y="6" width="3.5" height="22" rx="1.75" fill="#230B04"/>
+    <rect x="12.25" y="6" width="3.5" height="22" rx="1.75" fill="#230B04"/>
+    <rect x="18.5" y="6" width="3.5" height="22" rx="1.75" fill="#230B04"/>
+    <rect x="12" y="34" width="4" height="18" rx="1.5"/>
+    <rect x="10" y="50" width="8" height="32" rx="4"/>
+  </g>
+  <!-- Vertical Divider -->
+  <rect x="92" y="54" width="2.5" height="92" rx="1.25" fill="#FFFFFF" opacity="0.92"/>
+  <!-- Condensed Forest Green RB -->
+  <text x="105" y="128" font-family="Impact, 'Arial Narrow', 'Bebas Neue', sans-serif" font-weight="900" font-size="80" letter-spacing="-2" fill="#0D7A32">RB</text>
+</svg>

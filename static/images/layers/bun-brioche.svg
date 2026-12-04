@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 110">
+  <defs>
+    <linearGradient id="briocheTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E79A43"/>
+      <stop offset="55%" stop-color="#C86D1F"/>
+      <stop offset="100%" stop-color="#8A420E"/>
+    </linearGradient>
+    <radialGradient id="briocheShine" cx="38%" cy="28%" r="45%">
+      <stop offset="0%" stop-color="#FFD494" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#FFD494" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M26 92 C26 28, 108 8, 210 8 C312 8, 394 28, 394 92 C394 102, 376 105, 210 105 C44 105, 26 102, 26 92 Z" fill="url(#briocheTop)"/>
+  <path d="M40 84 C45 36, 120 16, 210 16 C300 16, 375 36, 380 84 Z" fill="url(#briocheShine)"/>
+  <path d="M32 95 Q210 104 388 95" stroke="#5A2807" stroke-width="4" fill="none" opacity="0.45"/>
+</svg>
