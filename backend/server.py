@@ -422,7 +422,13 @@ async def api_create_order(request: Request) -> JSONResponse:
         for item in items:
             qty = max(1, min(50, int(item.get("quantity", 1) or 1)))
             if item.get("is_custom_burger"):
-                base_price = int(customizer_cfg.get("base_price", 7500))
+                custom_mode = str(item.get("custom_mode", "burger")).lower()
+                if custom_mode == "lomo":
+                    base_price = int(customizer_cfg.get("lomo_base_price", 15500))
+                    if item.get("lomo_size") == "compartir":
+                        base_price += int(customizer_cfg.get("lomo_share_extra", 10000))
+                else:
+                    base_price = int(customizer_cfg.get("base_price", 7500))
                 selected_ids = item.get("ingredient_ids", [])
                 ing_rows = []
                 if selected_ids:
@@ -435,6 +441,8 @@ async def api_create_order(request: Request) -> JSONResponse:
                 # Calculate patties & additions server-side
                 counts_map = item.get("ingredient_counts", {})
                 custom_lines = []
+                if custom_mode == "lomo":
+                    custom_lines.append("Tamaño: Para compartir (2/3 personas)" if item.get("lomo_size") == "compartir" else "Tamaño: Individual")
                 for r in ing_rows:
                     c = max(1, min(int(r["max_qty"]), int(counts_map.get(r["id"], 1) or 1)))
                     if r["group_key"] == "medallon":
@@ -446,10 +454,15 @@ async def api_create_order(request: Request) -> JSONResponse:
                         unit_price += c * int(r["price"])
                         custom_lines.append(f"{c}x {r['name']}" if c > 1 else r["name"])
                 removed = [str(x) for x in item.get("removed_ingredients", []) if x]
+                default_title = (
+                    customizer_cfg.get("lomo_base_name", "Lomo Roti Custom")
+                    if custom_mode == "lomo"
+                    else customizer_cfg.get("base_name", "Roti Custom")
+                )
                 normalized_items.append(
                     {
-                        "product_id": "custom-roti",
-                        "title": str(item.get("title") or customizer_cfg.get("base_name", "Roti Custom")),
+                        "product_id": "custom-lomo" if custom_mode == "lomo" else "custom-roti",
+                        "title": str(item.get("title") or default_title),
                         "variant_name": str(item.get("variant_name") or "Personalizada"),
                         "quantity": qty,
                         "unit_price": unit_price,

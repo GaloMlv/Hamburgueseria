@@ -3,7 +3,7 @@ import { formatARS, html } from "../utils.js";
 
 const { useMemo, useState } = window.React;
 
-function ProductModal({ product, onClose, onAdd }) {
+function ProductModal({ product, onClose, onAdd, onOpenCustomizer }) {
   const variants = product.variants || [];
   const [selectedVariant, setSelectedVariant] = useState(variants[0] || null);
   const [qty, setQty] = useState(1);
@@ -18,7 +18,11 @@ function ProductModal({ product, onClose, onAdd }) {
       !ing.toLowerCase().includes("milanesa") &&
       !ing.toLowerCase().includes("vacío") &&
       !ing.toLowerCase().includes("bife") &&
-      !ing.toLowerCase().includes("chorizo")
+      !ing.toLowerCase().includes("chorizo") &&
+      !ing.toLowerCase().includes("bebida") &&
+      !ing.toLowerCase().includes("cerveza") &&
+      !ing.toLowerCase().includes("empanada") &&
+      !ing.toLowerCase().includes("menú")
   );
 
   const toggleRemove = (ing) => {
@@ -134,6 +138,24 @@ function ProductModal({ product, onClose, onAdd }) {
               class="w-full rounded-md bg-roti-void border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-roti-stone/50 focus:outline-none focus:border-roti-amber"
             ></textarea>
           </div>
+
+          ${product.customizable &&
+          onOpenCustomizer &&
+          html`
+            <div class="pt-1">
+              <button
+                type="button"
+                onClick=${() => {
+                  onClose();
+                  onOpenCustomizer(product);
+                }}
+                class="text-xs font-semibold text-roti-amber hover:underline inline-flex items-center gap-1.5"
+              >
+                <${Icon} name="layers" className="w-3.5 h-3.5" />
+                <span>¿Preferís armar tu propia versión por capas? Ir al personalizador</span>
+              </button>
+            </div>
+          `}
         </div>
 
         <div class="p-4 border-t border-white/10 bg-roti-void flex items-center justify-between gap-4 shrink-0">
@@ -183,28 +205,10 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
       .filter((c) => c.items.length > 0);
   }, [categories, products, selectedCat, search]);
 
-  const handleQuickAdd = (product) => {
-    if ((product.variants && product.variants.length > 0) || !product.available) {
-      setModalProduct(product);
-      return;
-    }
-    onAddToCart({
-      product_id: product.id,
-      title: product.title,
-      variant_name: "",
-      quantity: 1,
-      unit_price: product.price,
-      image_url: product.image_url,
-      customizations: [],
-      removed_ingredients: [],
-      notes: "",
-    });
-  };
-
   return html`
     <section id="menu" class="py-16 sm:py-24 bg-roti-void border-b border-white/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-        <!-- Editorial Highlight Strip (Across Lomos, Burgers, Papas — no repetitive card borders) -->
+        <!-- Editorial Highlight Strip -->
         ${featuredProducts.length > 0 &&
         html`
           <div class="space-y-6">
@@ -218,7 +222,7 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
                 </h2>
               </div>
               <a href="#personalizador" class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-roti-stone hover:text-roti-amber transition">
-                <span>Armar hamburguesa a medida</span>
+                <span>Armar burger o lomo a medida</span>
                 <${Icon} name="arrow-right" className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -253,18 +257,12 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
                         </div>
                       </div>
 
-                      <div class="flex items-center gap-4 pt-1">
-                        <button
-                          onClick=${() => handleQuickAdd(p)}
-                          class="px-5 py-2 rounded-full bg-roti-amber hover:bg-amber-400 text-roti-void font-bold text-xs transition"
-                        >
-                          + ${p.variants?.length ? "Elegir opción" : formatARS(displayPrice)}
-                        </button>
+                      <div class="pt-1">
                         <button
                           onClick=${() => setModalProduct(p)}
-                          class="text-xs font-semibold text-roti-stone hover:text-white transition"
+                          class="px-5 py-2 rounded-full bg-roti-amber hover:bg-amber-400 text-roti-void font-extrabold text-xs transition"
                         >
-                          Notas / Quitar
+                          ${p.variants?.length ? `Elegir · Desde ${formatARS(displayPrice)}` : `Elegir · ${formatARS(displayPrice)}`}
                         </button>
                       </div>
                     </article>
@@ -274,7 +272,7 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
           </div>
         `}
 
-        <!-- Cardless Editorial Full Menu (Inspired by Black Star layout) -->
+        <!-- Cardless Editorial Full Menu -->
         <div class="space-y-8">
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
@@ -300,7 +298,7 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
             </div>
           </div>
 
-          <!-- Horizontal Typography Category Bar (Clean underline, wraps cleanly on desktop) -->
+          <!-- Horizontal Typography Category Bar -->
           <div class="flex items-center md:flex-wrap gap-x-6 gap-y-2.5 overflow-x-auto md:overflow-visible no-scrollbar border-b border-white/15 pb-3">
             <button
               onClick=${() => setSelectedCat("all")}
@@ -329,7 +327,7 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
             )}
           </div>
 
-          <!-- Dish Lists by Category (Clean borderless editorial rows) -->
+          <!-- Dish Lists by Category -->
           <div class="space-y-12">
             ${filteredCategories.length === 0 &&
             html`
@@ -400,26 +398,20 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
                                 ? html`<span class="text-xs font-semibold text-roti-ember">Sin stock temporal</span>`
                                 : html`
                                     <button
-                                      onClick=${() => handleQuickAdd(p)}
-                                      class="px-4 py-1.5 rounded-full bg-roti-amber hover:bg-amber-400 text-roti-void font-extrabold text-xs transition"
+                                      onClick=${() => setModalProduct(p)}
+                                      class="px-5 py-1.5 rounded-full bg-roti-amber hover:bg-amber-400 text-roti-void font-extrabold text-xs transition"
                                     >
                                       ${hasVariants
                                         ? `Elegir · Desde ${formatARS(baseOrFirstPrice)}`
                                         : p.price > 0
-                                        ? `+ ${formatARS(p.price)}`
-                                        : "Consultar / Pedir"}
-                                    </button>
-                                    <button
-                                      onClick=${() => setModalProduct(p)}
-                                      class="text-xs font-medium text-roti-stone hover:text-white transition"
-                                    >
-                                      Personalizar / Notas
+                                        ? `Elegir · ${formatARS(p.price)}`
+                                        : "Elegir · Consultar"}
                                     </button>
                                     ${p.customizable &&
                                     html`
                                       <button
                                         onClick=${() => onOpenCustomizerWithBurger(p)}
-                                        class="text-xs font-medium text-roti-amber hover:underline transition"
+                                        class="text-xs font-medium text-roti-stone hover:text-roti-amber transition"
                                       >
                                         Armar por capas
                                       </button>
@@ -444,6 +436,7 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
           product=${modalProduct}
           onClose=${() => setModalProduct(null)}
           onAdd=${onAddToCart}
+          onOpenCustomizer=${onOpenCustomizerWithBurger}
         />
       `}
     </section>

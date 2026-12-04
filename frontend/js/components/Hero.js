@@ -28,9 +28,9 @@ const SHOWCASE_ITEMS = [
   {
     key: "papas",
     tab: "04 Pizzas, Empanadas & Papas",
-    caption: "Papas con cheddar y panceta, pizzas artesanales y docena de empanadas",
-    price: 14000,
-    image: "/static/images/papas-cheddar.webp",
+    caption: "Pizzas artesanales, empanadas al horno y papas con cheddar y panceta",
+    price: 8000,
+    image: "/static/images/pizzas.webp",
   },
 ];
 

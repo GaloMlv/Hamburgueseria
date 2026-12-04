@@ -4,10 +4,10 @@ import { html } from "../utils.js";
 const GALLERY_PHOTOS = [
   { src: "/static/images/cocina-grill.webp", alt: "Cocina de Roti Bombal en acción" },
   { src: "/static/images/lomo-argentino.webp", alt: "Lomo de vacío al disco con papas fritas" },
-  { src: "/static/images/milanesa-sandwich.webp", alt: "Sándwich de milanesa y chorilomo" },
+  { src: "/static/images/milanesa-sandwich.webp", alt: "Sándwich de milanesa" },
   { src: "/static/images/papas-cheddar.webp", alt: "Papas con cheddar y panceta" },
-  { src: "/static/images/pizza-empanadas.webp", alt: "Pizzas artesanales y empanadas" },
-  { src: "/static/images/burger-verdadera.webp", alt: "Hamburguesa Verdadera triple" },
+  { src: "/static/images/pizzas.webp", alt: "Pizzas artesanales" },
+  { src: "/static/images/empanadas.webp", alt: "Empanadas de carne" },
 ];
 
 export function BrandAndLocation({ business }) {

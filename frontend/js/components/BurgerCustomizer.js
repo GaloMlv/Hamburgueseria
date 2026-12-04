@@ -3,15 +3,6 @@ import { formatARS, html } from "../utils.js";
 
 const { useEffect, useMemo, useState } = window.React;
 
-const GROUP_ORDER = [
-  { key: "pan", title: "1. Pan", hint: "Base artesanal" },
-  { key: "medallon", title: "2. Medallones", hint: "Hasta 4 medallones a la plancha" },
-  { key: "queso", title: "3. Quesos", hint: "Cheddar, Tivo gratinado o clásico" },
-  { key: "ingrediente", title: "4. Frescos y eliminaciones", hint: "Activá o quitá ingredientes base" },
-  { key: "salsa", title: "5. Salsas de la casa", hint: "Lactonesa, barbacoa y variantes" },
-  { key: "adicional", title: "6. Adicionales", hint: "Panceta, huevo, jamón y extras" },
-];
-
 export function BurgerCustomizer({
   ingredients,
   customizerConfig,
@@ -19,24 +10,37 @@ export function BurgerCustomizer({
   onClearPreset,
   onAddToCart,
 }) {
-  const basePrice = Number(customizerConfig?.base_price ?? 7500);
-  const baseName = customizerConfig?.base_name || "Roti Custom";
+  const burgerBasePrice = Number(customizerConfig?.base_price ?? 7500);
+  const burgerBaseName = customizerConfig?.base_name || "Roti Custom";
+  const lomoBasePrice = Number(customizerConfig?.lomo_base_price ?? 15500);
+  const lomoBaseName = customizerConfig?.lomo_base_name || "Lomo Roti Custom";
+  const lomoShareExtra = Number(customizerConfig?.lomo_share_extra ?? 10000);
 
-  const buildDefaultState = () => {
+  const [mode, setMode] = useState("burger"); // "burger" | "lomo"
+  const [lomoSize, setLomoSize] = useState("individual"); // "individual" | "compartir"
+
+  const buildDefaultState = (targetMode = mode) => {
     const counts = {};
-    const defaultBun =
-      ingredients.find((i) => i.group_key === "pan" && i.is_default) ||
-      ingredients.find((i) => i.group_key === "pan");
-    if (defaultBun) counts[defaultBun.id] = 1;
+    if (targetMode === "lomo") {
+      const lomoPan = ingredients.find((i) => i.group_key === "lomo_pan");
+      const lomoMeat = ingredients.find((i) => i.group_key === "lomo_carne" && i.is_default) || ingredients.find((i) => i.group_key === "lomo_carne");
+      if (lomoPan) counts[lomoPan.id] = 1;
+      if (lomoMeat) counts[lomoMeat.id] = 1;
+    } else {
+      const defaultBun =
+        ingredients.find((i) => i.group_key === "pan" && i.is_default) ||
+        ingredients.find((i) => i.group_key === "pan");
+      if (defaultBun) counts[defaultBun.id] = 1;
+    }
     for (const ing of ingredients) {
-      if (ing.group_key !== "pan" && ing.is_default) {
+      if (!["pan", "lomo_pan", "lomo_carne"].includes(ing.group_key) && ing.is_default) {
         counts[ing.id] = 1;
       }
     }
     return counts;
   };
 
-  const [counts, setCounts] = useState(() => buildDefaultState());
+  const [counts, setCounts] = useState(() => buildDefaultState("burger"));
   const [removedDefaults, setRemovedDefaults] = useState([]);
   const [notes, setNotes] = useState("");
   const [justAdded, setJustAdded] = useState(false);
@@ -44,28 +48,50 @@ export function BurgerCustomizer({
   useEffect(() => {
     if (!ingredients || ingredients.length === 0) return;
     if (Object.keys(counts).length === 0) {
-      setCounts(buildDefaultState());
+      setCounts(buildDefaultState(mode));
     }
   }, [ingredients]);
 
+  const switchMode = (nextMode) => {
+    setMode(nextMode);
+    setCounts(buildDefaultState(nextMode));
+    setRemovedDefaults([]);
+    setNotes("");
+    if (onClearPreset) onClearPreset();
+  };
+
   useEffect(() => {
     if (!presetBurger) return;
+    const isLomo = (presetBurger.title || "").toLowerCase().includes("lomo");
+    const targetMode = isLomo ? "lomo" : "burger";
+    setMode(targetMode);
     const next = {};
-    const defaultBun =
-      ingredients.find((i) => i.group_key === "pan" && i.is_default) ||
-      ingredients.find((i) => i.group_key === "pan");
-    if (defaultBun) next[defaultBun.id] = 1;
 
     const desc = (presetBurger.description || "").toLowerCase();
-    const pattyIng = ingredients.find((i) => i.group_key === "medallon");
-    if (pattyIng) {
-      if (desc.includes("tres medallones")) next[pattyIng.id] = 3;
-      else if (desc.includes("dos medallones")) next[pattyIng.id] = 2;
-      else next[pattyIng.id] = 1;
+    if (isLomo) {
+      const lomoPan = ingredients.find((i) => i.group_key === "lomo_pan");
+      if (lomoPan) next[lomoPan.id] = 1;
+      const bife = ingredients.find((i) => i.id === "lomo-carne-bife");
+      const vacio = ingredients.find((i) => i.id === "lomo-carne-vacio");
+      if (desc.includes("bife") && bife) next[bife.id] = 1;
+      else if (vacio) next[vacio.id] = 1;
+    } else {
+      const defaultBun =
+        ingredients.find((i) => i.group_key === "pan" && i.is_default) ||
+        ingredients.find((i) => i.group_key === "pan");
+      if (defaultBun) next[defaultBun.id] = 1;
+      const pattyIng = ingredients.find((i) => i.group_key === "medallon");
+      if (pattyIng) {
+        if (desc.includes("tres medallones")) next[pattyIng.id] = 3;
+        else if (desc.includes("dos medallones")) next[pattyIng.id] = 2;
+        else next[pattyIng.id] = 1;
+      }
     }
+
     const mapMatches = [
       ["cheese-cheddar", desc.includes("triple cheddar") ? 3 : desc.includes("doble cheddar") ? 2 : desc.includes("cheddar") ? 1 : 0],
-      ["cheese-clasico", desc.includes("queso") && !desc.includes("cheddar") ? 1 : 0],
+      ["cheese-tivo", desc.includes("tivo") ? 1 : 0],
+      ["cheese-clasico", desc.includes("queso") && !desc.includes("cheddar") && !desc.includes("tivo") ? 1 : 0],
       ["add-panceta", desc.includes("panceta") && !desc.includes("sin panceta") ? 1 : 0],
       ["add-huevo", desc.includes("doble huevo") ? 2 : desc.includes("huevo") ? 1 : 0],
       ["add-jamon", desc.includes("jamón") ? 1 : 0],
@@ -83,23 +109,23 @@ export function BurgerCustomizer({
     }
     setCounts(next);
     setRemovedDefaults([]);
-    setNotes(`Inspirada en ${presetBurger.title}`);
+    setNotes(`Inspirado en ${presetBurger.title}`);
   }, [presetBurger, ingredients]);
 
   const handleReset = () => {
-    setCounts(buildDefaultState());
+    setCounts(buildDefaultState(mode));
     setRemovedDefaults([]);
     setNotes("");
     if (onClearPreset) onClearPreset();
   };
 
-  const selectBun = (bunId) => {
+  const selectSingleInGroup = (groupKey, itemId) => {
     setCounts((prev) => {
       const next = { ...prev };
       for (const ing of ingredients) {
-        if (ing.group_key === "pan") delete next[ing.id];
+        if (ing.group_key === groupKey) delete next[ing.id];
       }
-      next[bunId] = 1;
+      next[itemId] = 1;
       return next;
     });
   };
@@ -132,39 +158,64 @@ export function BurgerCustomizer({
   };
 
   const grouped = useMemo(() => {
-    return GROUP_ORDER.map((g) => ({
-      ...g,
-      items: ingredients.filter((i) => i.group_key === g.key),
-    })).filter((g) => g.items.length > 0);
-  }, [ingredients]);
+    const order =
+      mode === "lomo"
+        ? [
+            { key: "lomo_carne", title: "1. Corte de carne del Lomo", hint: "Vacío al disco desmenuzado o 400 g de Bife" },
+            { key: "queso", title: "2. Quesos", hint: "Cheddar, Tivo gratinado o Barra clásico" },
+            { key: "ingrediente", title: "3. Frescos y eliminaciones", hint: "Activá o quitá ingredientes base" },
+            { key: "salsa", title: "4. Salsas de la casa", hint: "Lactonesa, barbacoa y variantes" },
+            { key: "adicional", title: "5. Adicionales", hint: "Panceta, huevo, jamón y extras" },
+          ]
+        : [
+            { key: "pan", title: "1. Pan", hint: "Base artesanal de tu burger" },
+            { key: "medallon", title: "2. Cantidad de Medallones", hint: "Hasta 4 medallones a la plancha" },
+            { key: "queso", title: "3. Quesos", hint: "Cheddar, Tivo gratinado o Barra clásico" },
+            { key: "ingrediente", title: "4. Frescos y eliminaciones", hint: "Activá o quitá ingredientes base" },
+            { key: "salsa", title: "5. Salsas de la casa", hint: "Lactonesa, barbacoa y variantes" },
+            { key: "adicional", title: "6. Adicionales", hint: "Panceta, huevo, jamón y extras" },
+          ];
+    return order
+      .map((g) => ({
+        ...g,
+        items: ingredients.filter((i) => i.group_key === g.key),
+      }))
+      .filter((g) => g.items.length > 0);
+  }, [ingredients, mode]);
 
   const { totalPrice, selectedList, visualLayers } = useMemo(() => {
-    let price = basePrice;
+    let price =
+      mode === "lomo"
+        ? lomoBasePrice + (lomoSize === "compartir" ? lomoShareExtra : 0)
+        : burgerBasePrice;
     const list = [];
     const layers = [];
 
-    const selectedBun =
-      ingredients.find((i) => i.group_key === "pan" && (counts[i.id] || 0) > 0) ||
-      ingredients.find((i) => i.group_key === "pan");
-    const patty = ingredients.find((i) => i.group_key === "medallon");
-    const pattyCount = patty ? Math.max(1, counts[patty.id] || 1) : 1;
-
-    if (selectedBun) {
-      price += Number(selectedBun.price || 0);
-      list.push(selectedBun.name);
-      layers.push({ id: `top-${selectedBun.id}`, key: selectedBun.layer_key, z: 40, label: selectedBun.name, marginBottom: "-10px" });
+    if (mode === "lomo") {
+      list.push(lomoSize === "compartir" ? "Para compartir (2/3 personas)" : "Individual");
+      list.push("Pan artesanal de Lomo");
+      layers.push({ id: "lomo-top", key: "lomo-bun-top", z: 40, label: "Pan artesanal de Lomo", marginBottom: "-16px" });
+    } else {
+      const selectedBun =
+        ingredients.find((i) => i.group_key === "pan" && (counts[i.id] || 0) > 0) ||
+        ingredients.find((i) => i.group_key === "pan");
+      if (selectedBun) {
+        price += Number(selectedBun.price || 0);
+        list.push(selectedBun.name);
+        layers.push({ id: `top-${selectedBun.id}`, key: selectedBun.layer_key, z: 40, label: selectedBun.name, marginBottom: "-14px" });
+      }
     }
 
     for (const ing of ingredients.filter((i) => i.group_key === "salsa" && (counts[i.id] || 0) > 0)) {
       price += Number(ing.price || 0);
       list.push(ing.name);
-      layers.push({ id: `s-${ing.id}`, key: ing.layer_key, z: 35, label: ing.name, marginBottom: "-8px" });
+      layers.push({ id: `s-${ing.id}`, key: ing.layer_key, z: 35, label: ing.name, marginBottom: "-12px" });
     }
 
     for (const ing of ingredients.filter((i) => i.group_key === "ingrediente" && (counts[i.id] || 0) > 0)) {
       price += Number(ing.price || 0);
       list.push(ing.name);
-      layers.push({ id: `v-${ing.id}`, key: ing.layer_key, z: 30, label: ing.name, marginBottom: "-10px" });
+      layers.push({ id: `v-${ing.id}`, key: ing.layer_key, z: 30, label: ing.name, marginBottom: "-14px" });
     }
 
     for (const ing of ingredients.filter((i) => i.group_key === "adicional" && (counts[i.id] || 0) > 0)) {
@@ -173,7 +224,7 @@ export function BurgerCustomizer({
       list.push(q > 1 ? `${q}x ${ing.name}` : ing.name);
       if (ing.layer_key !== "extra-fries-cheddar") {
         for (let k = 0; k < q; k++) {
-          layers.push({ id: `a-${ing.id}-${k}`, key: ing.layer_key, z: 25, label: ing.name, marginBottom: "-10px" });
+          layers.push({ id: `a-${ing.id}-${k}`, key: ing.layer_key, z: 25, label: ing.name, marginBottom: "-14px" });
         }
       }
     }
@@ -185,43 +236,73 @@ export function BurgerCustomizer({
       list.push(q > 1 ? `${q}x ${ch.name}` : ch.name);
     }
 
-    if (patty) {
-      price += Math.max(0, pattyCount - 1) * Number(patty.price || 0);
-      list.push(`${pattyCount}x ${patty.name}`);
-    }
-
-    const remainingCheeses = [];
-    for (const ch of activeCheeses) {
-      for (let q = 0; q < counts[ch.id]; q++) remainingCheeses.push(ch);
-    }
-
-    for (let pIdx = 0; pIdx < pattyCount; pIdx++) {
-      if (remainingCheeses[pIdx]) {
-        const ch = remainingCheeses[pIdx];
-        layers.push({ id: `ch-${ch.id}-${pIdx}`, key: ch.layer_key, z: 20 - pIdx * 2, label: ch.name, marginBottom: "-14px" });
+    if (mode === "lomo") {
+      const lomoMeat =
+        ingredients.find((i) => i.group_key === "lomo_carne" && (counts[i.id] || 0) > 0) ||
+        ingredients.find((i) => i.group_key === "lomo_carne");
+      if (activeCheeses[0]) {
+        layers.push({ id: "lomo-ch-0", key: activeCheeses[0].layer_key, z: 21, label: activeCheeses[0].name, marginBottom: "-14px" });
       }
-      layers.push({ id: `patty-${pIdx}`, key: "patty", z: 19 - pIdx * 2, label: "Medallón a la plancha", marginBottom: "-12px" });
-    }
-    for (let extraIdx = pattyCount; extraIdx < remainingCheeses.length; extraIdx++) {
-      const ch = remainingCheeses[extraIdx];
-      layers.push({ id: `ch-extra-${extraIdx}`, key: ch.layer_key, z: 22, label: ch.name, marginBottom: "-12px" });
-    }
+      if (lomoMeat) {
+        price += Number(lomoMeat.price || 0);
+        list.push(lomoMeat.name);
+        layers.push({ id: `lm-${lomoMeat.id}`, key: lomoMeat.layer_key, z: 18, label: lomoMeat.name, marginBottom: "-14px" });
+      }
+      layers.push({ id: "lomo-bottom", key: "lomo-bun-bottom", z: 1, label: "Base de pan de Lomo", marginBottom: "0px" });
+    } else {
+      const patty = ingredients.find((i) => i.group_key === "medallon");
+      const pattyCount = patty ? Math.max(1, counts[patty.id] || 1) : 1;
+      if (patty) {
+        price += Math.max(0, pattyCount - 1) * Number(patty.price || 0);
+        list.push(`${pattyCount}x ${patty.name}`);
+      }
 
-    layers.push({ id: "bun-bottom", key: "bun-bottom", z: 1, label: "Base de pan tostado", marginBottom: "0px" });
+      const remainingCheeses = [];
+      for (const ch of activeCheeses) {
+        for (let q = 0; q < counts[ch.id]; q++) remainingCheeses.push(ch);
+      }
+
+      for (let pIdx = 0; pIdx < pattyCount; pIdx++) {
+        if (remainingCheeses[pIdx]) {
+          const ch = remainingCheeses[pIdx];
+          layers.push({ id: `ch-${ch.id}-${pIdx}`, key: ch.layer_key, z: 20 - pIdx * 2, label: ch.name, marginBottom: "-14px" });
+        }
+        layers.push({ id: `patty-${pIdx}`, key: "patty", z: 19 - pIdx * 2, label: "Medallón a la plancha", marginBottom: "-14px" });
+      }
+      for (let extraIdx = pattyCount; extraIdx < remainingCheeses.length; extraIdx++) {
+        const ch = remainingCheeses[extraIdx];
+        layers.push({ id: `ch-extra-${extraIdx}`, key: ch.layer_key, z: 22, label: ch.name, marginBottom: "-14px" });
+      }
+      layers.push({ id: "bun-bottom", key: "bun-bottom", z: 1, label: "Base de pan tostado", marginBottom: "0px" });
+    }
 
     return { totalPrice: price, selectedList: list, visualLayers: layers };
-  }, [ingredients, counts, basePrice]);
+  }, [ingredients, counts, mode, lomoSize, burgerBasePrice, lomoBasePrice, lomoShareExtra]);
 
   const handleAddCustom = () => {
     const selectedIds = Object.keys(counts).filter((id) => counts[id] > 0);
+    const title =
+      mode === "lomo"
+        ? presetBurger && (presetBurger.title || "").toLowerCase().includes("lomo")
+          ? `${lomoBaseName} (${presetBurger.title})`
+          : lomoBaseName
+        : presetBurger && !(presetBurger.title || "").toLowerCase().includes("lomo")
+        ? `${burgerBaseName} (${presetBurger.title})`
+        : burgerBaseName;
+
     onAddToCart({
-      product_id: "custom-roti",
+      product_id: mode === "lomo" ? "custom-lomo" : "custom-roti",
       is_custom_burger: true,
-      title: presetBurger ? `${baseName} (${presetBurger.title})` : baseName,
-      variant_name: `${counts["patty-carne"] || 1} medallón(es) · Con papas fritas`,
+      custom_mode: mode,
+      lomo_size: mode === "lomo" ? lomoSize : undefined,
+      title,
+      variant_name:
+        mode === "lomo"
+          ? `${lomoSize === "compartir" ? "Para compartir (2/3 personas)" : "Individual"} · Con papas fritas`
+          : `${counts["patty-carne"] || 1} medallón(es) · Con papas fritas`,
       quantity: 1,
       unit_price: totalPrice,
-      image_url: "/static/images/hero-burger.webp",
+      image_url: mode === "lomo" ? "/static/images/lomo-argentino.webp" : "/static/images/hero-burger.webp",
       ingredient_ids: selectedIds,
       ingredient_counts: counts,
       customizations: selectedList,
@@ -238,13 +319,13 @@ export function BurgerCustomizer({
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
           <div>
             <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-amber">
-              03 · Configurador de Hamburguesas
+              03 · Configurador por Capas
             </p>
             <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-white uppercase mt-1">
-              Armá tu Roti por capas
+              Armá tu ${mode === "lomo" ? "Lomo" : "Hamburguesa"}
             </h2>
             <p class="text-sm text-roti-stone mt-2 max-w-2xl">
-              Elegí pan, medallones, quesos, salsas de la casa o quitá ingredientes base. ${customizerConfig?.includes_fries !== false && "Incluye guarnición de papas fritas."} (Para Lomos y Milanesas podés personalizar exclusiones desde su ficha en La Carta).
+              Elegí entre Hamburguesa o Lomo artesanal (vacío al disco o 400 g de bife), combiná quesos, salsas de la casa o quitá ingredientes base. Incluye papas fritas.
             </p>
           </div>
           <button
@@ -252,26 +333,65 @@ export function BurgerCustomizer({
             class="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2 border border-white/20 hover:border-roti-amber text-xs font-semibold uppercase tracking-wider text-roti-cream transition rounded-md"
           >
             <${Icon} name="refresh" className="w-3.5 h-3.5" />
-            <span>Reiniciar hamburguesa</span>
+            <span>Reiniciar</span>
+          </button>
+        </div>
+
+        <!-- Mode Selector: Hamburguesa vs Lomo -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
+          <button
+            type="button"
+            onClick=${() => switchMode("burger")}
+            class=${`p-4 border text-left transition flex items-center justify-between ${
+              mode === "burger"
+                ? "border-roti-amber bg-roti-amber/10 text-white"
+                : "border-white/15 bg-roti-void/60 text-roti-stone hover:border-white/30"
+            }`}
+          >
+            <div>
+              <p class="font-display font-bold text-lg uppercase text-white">Hamburguesa</p>
+              <p class="text-xs text-roti-stone">Pan brioche, papa o sésamo · 1 a 4 medallones</p>
+            </div>
+            <span class="font-display font-bold text-lg text-roti-amber">${formatARS(burgerBasePrice)}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick=${() => switchMode("lomo")}
+            class=${`p-4 border text-left transition flex items-center justify-between ${
+              mode === "lomo"
+                ? "border-roti-amber bg-roti-amber/10 text-white"
+                : "border-white/15 bg-roti-void/60 text-roti-stone hover:border-white/30"
+            }`}
+          >
+            <div>
+              <p class="font-display font-bold text-lg uppercase text-white">Lomo (Tamaño grande)</p>
+              <p class="text-xs text-roti-stone">Vacío al disco o bife · Individual o para compartir</p>
+            </div>
+            <span class="font-display font-bold text-lg text-roti-amber">${formatARS(lomoBasePrice)}</span>
           </button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <!-- Left Sticky Architectural Burger Stage -->
+          <!-- Left Sticky Visual Stage (Scales up physically when Lomo is chosen!) -->
           <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
-            <div class="burger-stage border border-white/10 p-6 sm:p-8 space-y-6 bg-roti-void">
+            <div class="burger-stage border border-white/10 p-5 sm:p-7 space-y-6 bg-roti-void">
               <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-roti-stone">
-                <span>Vista previa en vivo</span>
+                <span>${mode === "lomo" ? "Formato Lomo · Vista real" : "Formato Hamburguesa · Vista real"}</span>
                 <span class="text-roti-amber font-semibold">${visualLayers.length} capas</span>
               </div>
 
-              <div class="min-h-[250px] sm:min-h-[330px] flex flex-col items-center justify-center py-4 px-4 overflow-hidden">
-                <div class="w-full max-w-[270px] sm:max-w-[310px] flex flex-col items-center">
+              <div class="min-h-[260px] sm:min-h-[340px] flex flex-col items-center justify-center py-4 px-2 overflow-hidden">
+                <div
+                  class=${`w-full flex flex-col items-center transition-all duration-300 ${
+                    mode === "lomo" ? "max-w-[340px] sm:max-w-[390px]" : "max-w-[245px] sm:max-w-[280px]"
+                  }`}
+                >
                   ${visualLayers.map(
                     (layer) => html`
                       <img
                         key=${layer.id}
-                        src=${`/static/images/layers/${layer.key}.svg`}
+                        src=${`/static/images/layers/${layer.key}.png`}
                         alt=${layer.label}
                         title=${layer.label}
                         style=${{ zIndex: layer.z, marginBottom: layer.marginBottom }}
@@ -287,7 +407,7 @@ export function BurgerCustomizer({
                   <div>
                     <p class="text-[10px] text-roti-stone uppercase tracking-widest">Total armado</p>
                     <h3 class="font-display font-bold text-xl sm:text-2xl text-white uppercase">
-                      ${presetBurger ? `${baseName} · ${presetBurger.title}` : baseName}
+                      ${mode === "lomo" ? lomoBaseName : burgerBaseName}
                     </h3>
                   </div>
                   <p class="font-display font-black text-3xl text-roti-amber">${formatARS(totalPrice)}</p>
@@ -311,7 +431,7 @@ export function BurgerCustomizer({
                     }`}
                   >
                     ${justAdded
-                      ? html`<${Icon} name="check" className="w-4 h-4" /><span>Agregada al carrito</span>`
+                      ? html`<${Icon} name="check" className="w-4 h-4" /><span>Agregado al carrito</span>`
                       : html`<span>Agregar al carrito · ${formatARS(totalPrice)}</span>`}
                   </button>
                   <button
@@ -325,8 +445,44 @@ export function BurgerCustomizer({
             </div>
           </div>
 
-          <!-- Right Clean Divided Step Controls -->
+          <!-- Right Controls -->
           <div class="lg:col-span-7 divide-y divide-white/10">
+            ${mode === "lomo" &&
+            html`
+              <div class="pb-6 space-y-4">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 class="font-display font-bold text-lg sm:text-xl text-white uppercase">Tamaño del Lomo</h3>
+                  <span class="text-xs text-roti-stone">Todos incluyen papas fritas</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick=${() => setLomoSize("individual")}
+                    class=${`p-3.5 rounded-md border text-left transition flex items-center justify-between ${
+                      lomoSize === "individual"
+                        ? "border-roti-amber bg-roti-amber/10 text-white"
+                        : "border-white/10 bg-roti-void/70 text-roti-stone"
+                    }`}
+                  >
+                    <span class="text-sm font-semibold">Individual</span>
+                    <span class="text-xs font-bold text-roti-amber">Base ${formatARS(lomoBasePrice)}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick=${() => setLomoSize("compartir")}
+                    class=${`p-3.5 rounded-md border text-left transition flex items-center justify-between ${
+                      lomoSize === "compartir"
+                        ? "border-roti-amber bg-roti-amber/10 text-white"
+                        : "border-white/10 bg-roti-void/70 text-roti-stone"
+                    }`}
+                  >
+                    <span class="text-sm font-semibold">Para compartir (2/3 personas)</span>
+                    <span class="text-xs font-bold text-roti-amber">+${formatARS(lomoShareExtra)}</span>
+                  </button>
+                </div>
+              </div>
+            `}
+
             ${grouped.map(
               (group) => html`
                 <div key=${group.key} class="py-6 first:pt-0 space-y-4">
@@ -340,11 +496,11 @@ export function BurgerCustomizer({
                       const qty = counts[ing.id] || 0;
                       const isActive = qty > 0;
 
-                      if (group.key === "pan") {
+                      if (group.key === "pan" || group.key === "lomo_carne") {
                         return html`
                           <button
                             key=${ing.id}
-                            onClick=${() => selectBun(ing.id)}
+                            onClick=${() => selectSingleInGroup(group.key, ing.id)}
                             class=${`p-3.5 rounded-md border text-left transition flex items-center justify-between gap-2 ${
                               isActive
                                 ? "border-roti-amber bg-roti-amber/10 text-white"
@@ -352,7 +508,7 @@ export function BurgerCustomizer({
                             }`}
                           >
                             <div class="flex items-center gap-2.5 min-w-0">
-                              <img src=${`/static/images/layers/${ing.layer_key}.svg`} alt="" class="w-8 h-5 object-contain shrink-0" />
+                              <img src=${`/static/images/layers/${ing.layer_key}.png`} alt="" class="w-10 h-6 object-contain shrink-0" />
                               <span class="text-sm font-semibold truncate">${ing.name}</span>
                             </div>
                             <span class="text-xs font-bold text-roti-amber shrink-0">
@@ -373,7 +529,7 @@ export function BurgerCustomizer({
                             }`}
                           >
                             <div class="flex items-center gap-2.5 min-w-0">
-                              <img src=${`/static/images/layers/${ing.layer_key}.svg`} alt="" class="w-8 h-5 object-contain shrink-0" />
+                              <img src=${`/static/images/layers/${ing.layer_key}.png`} alt="" class="w-10 h-6 object-contain shrink-0" />
                               <div class="min-w-0">
                                 <p class="text-sm font-semibold truncate">${ing.name}</p>
                                 <p class="text-[11px] text-roti-amber">
@@ -419,7 +575,7 @@ export function BurgerCustomizer({
                           }`}
                         >
                           <div class="flex items-center gap-2.5 min-w-0">
-                            <img src=${`/static/images/layers/${ing.layer_key}.svg`} alt="" class="w-8 h-5 object-contain shrink-0" />
+                            <img src=${`/static/images/layers/${ing.layer_key}.png`} alt="" class="w-10 h-5 object-contain shrink-0" />
                             <div class="min-w-0">
                               <p class="text-sm font-semibold truncate">${ing.name}</p>
                               ${ing.is_default && !isActive && html`<p class="text-[10px] text-orange-300">Quitado (tocar para incluir)</p>`}
@@ -443,7 +599,7 @@ export function BurgerCustomizer({
 
             <div class="pt-6 space-y-2">
               <label class="block text-[11px] font-bold uppercase tracking-widest text-roti-stone">
-                Indicaciones especiales para la plancha
+                Indicaciones especiales para la cocina
               </label>
               <input
                 type="text"

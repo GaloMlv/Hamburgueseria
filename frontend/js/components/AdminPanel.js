@@ -435,23 +435,60 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
             <div class="bg-roti-card border border-white/10 rounded-2xl p-5 flex flex-wrap items-end justify-between gap-4">
               <div class="space-y-1">
                 <h2 class="font-display text-2xl text-white">CONFIGURACIÓN BASE DEL PERSONALIZADOR</h2>
-                <p class="text-xs text-roti-stone">Definí el precio base de la burger armada (incluye pan + 1 medallón + papas fritas).</p>
+                <p class="text-xs text-roti-stone">Precios base para burger (incluye pan + 1 medallón + papas) y lomo individual / para compartir.</p>
               </div>
-              <div class="flex items-center gap-2">
-                <input
-                  type="number"
-                  value=${customCfg.base_price || 7500}
-                  onInput=${(e) =>
-                    setData({
-                      ...data,
-                      settings: {
-                        ...data.settings,
-                        customizer_config: { ...customCfg, base_price: Number(e.target.value) },
-                      },
-                    })
-                  }
-                  class="w-32 rounded-xl bg-roti-void border border-white/15 px-3 py-2 text-sm text-white"
-                />
+              <div class="flex flex-wrap items-end gap-3">
+                <div>
+                  <label class="block text-[11px] text-roti-stone mb-1">Base Burger (ARS)</label>
+                  <input
+                    type="number"
+                    value=${customCfg.base_price || 7500}
+                    onInput=${(e) =>
+                      setData({
+                        ...data,
+                        settings: {
+                          ...data.settings,
+                          customizer_config: { ...customCfg, base_price: Number(e.target.value) },
+                        },
+                      })
+                    }
+                    class="w-28 rounded-xl bg-roti-void border border-white/15 px-3 py-2 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-roti-stone mb-1">Base Lomo Ind. (ARS)</label>
+                  <input
+                    type="number"
+                    value=${customCfg.lomo_base_price || 15500}
+                    onInput=${(e) =>
+                      setData({
+                        ...data,
+                        settings: {
+                          ...data.settings,
+                          customizer_config: { ...customCfg, lomo_base_price: Number(e.target.value) },
+                        },
+                      })
+                    }
+                    class="w-28 rounded-xl bg-roti-void border border-white/15 px-3 py-2 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-roti-stone mb-1">Extra Compartir (ARS)</label>
+                  <input
+                    type="number"
+                    value=${customCfg.lomo_share_extra || 10000}
+                    onInput=${(e) =>
+                      setData({
+                        ...data,
+                        settings: {
+                          ...data.settings,
+                          customizer_config: { ...customCfg, lomo_share_extra: Number(e.target.value) },
+                        },
+                      })
+                    }
+                    class="w-28 rounded-xl bg-roti-void border border-white/15 px-3 py-2 text-sm text-white"
+                  />
+                </div>
                 <button onClick=${() => saveSettings({ customizer_config: customCfg })} class="px-4 py-2 rounded-xl bg-roti-green text-white text-xs font-bold">
                   Guardar base
                 </button>
@@ -489,8 +526,10 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
                 <div>
                   <label class="block text-xs text-roti-stone mb-1">Categoría</label>
                   <select value=${editingIng.group_key} onChange=${(e) => setEditingIng({ ...editingIng, group_key: e.target.value })} class="w-full rounded-xl bg-roti-void border border-white/15 px-3 py-2 text-sm text-white">
-                    <option value="pan">Pan</option>
+                    <option value="pan">Pan Burger</option>
                     <option value="medallon">Medallón</option>
+                    <option value="lomo_pan">Pan Lomo</option>
+                    <option value="lomo_carne">Carne Lomo</option>
                     <option value="queso">Queso</option>
                     <option value="ingrediente">Ingrediente</option>
                     <option value="salsa">Salsa</option>

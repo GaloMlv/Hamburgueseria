@@ -129,6 +129,35 @@ class RotiBombalTests(unittest.TestCase):
         track_res2 = requests.get(f"{BASE_URL}/api/orders/{order_id}", timeout=5)
         self.assertEqual(track_res2.json()["order"]["status"], "Listo")
 
+    def test_custom_lomo_order_calculation(self) -> None:
+        session = requests.Session()
+        res = session.post(
+            f"{BASE_URL}/api/orders",
+            json={
+                "customer_name": "Lucía Gómez",
+                "customer_phone": "2604998877",
+                "delivery_mode": "Take Away",
+                "schedule_type": "Lo Antes Posible",
+                "payment_method": "Efectivo",
+                "items": [
+                    {
+                        "is_custom_burger": True,
+                        "custom_mode": "lomo",
+                        "lomo_size": "compartir",
+                        "title": "Lomo Roti Custom",
+                        "quantity": 1,
+                        "ingredient_ids": ["lomo-pan-artesanal", "lomo-carne-bife", "cheese-cheddar"],
+                        "ingredient_counts": {"lomo-carne-bife": 1, "cheese-cheddar": 1},
+                    }
+                ],
+            },
+            timeout=5,
+        )
+        self.assertEqual(res.status_code, 201)
+        order = res.json()["order"]
+        # 15500 (lomo base) + 10000 (compartir) + 1500 (400g Bife) + 900 (cheddar) = 27900
+        self.assertEqual(order["subtotal"], 27900)
+
     def test_wheel_daily_limit(self) -> None:
         cid = "test-client-abc"
         r1 = requests.post(f"{BASE_URL}/api/wheel/spin", json={"client_id": cid}, timeout=5)
@@ -142,7 +171,16 @@ class RotiBombalTests(unittest.TestCase):
         self.assertEqual(requests.get(f"{BASE_URL}/admin", timeout=5).status_code, 200)
         self.assertEqual(requests.get(f"{BASE_URL}/static/images/logo-rb.svg", timeout=5).status_code, 200)
         self.assertEqual(requests.get(f"{BASE_URL}/static/images/hero-burger.webp", timeout=5).status_code, 200)
-        self.assertEqual(requests.get(f"{BASE_URL}/static/images/layers/cheddar.svg", timeout=5).status_code, 200)
+        for asset in (
+            "/static/images/empanadas.webp",
+            "/static/images/pizzas.webp",
+            "/static/images/papas-clasicas.webp",
+            "/static/images/bebida-gaseosa.webp",
+            "/static/images/layers/cheddar.png",
+            "/static/images/layers/lomo-bun-top.png",
+            "/static/images/layers/lomo-vacio.png",
+        ):
+            self.assertEqual(requests.get(f"{BASE_URL}{asset}", timeout=5).status_code, 200, asset)
 
 
 if __name__ == "__main__":

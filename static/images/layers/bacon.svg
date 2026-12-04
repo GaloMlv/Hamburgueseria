@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 34">
-  <g>
-    <path d="M28 16 Q95 4 165 16 T300 16 T392 14 L392 26 Q300 28 165 26 T28 26 Z" fill="#8B2318"/>
-    <path d="M35 18 Q100 9 168 18 T302 18 T386 17" stroke="#F4B29D" stroke-width="3.5" fill="none" opacity="0.85"/>
-    <path d="M44 23 Q120 15 210 23 T378 22" stroke="#5E120A" stroke-width="2.5" fill="none" opacity="0.7"/>
-  </g>
-</svg>

@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 38">
-  <defs>
-    <linearGradient id="chedGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FFC233"/>
-      <stop offset="100%" stop-color="#E5890A"/>
-    </linearGradient>
-  </defs>
-  <path d="M24 8 L396 8 L390 18 L345 18 L328 35 L312 18 L248 18 L226 37 L206 18 L138 18 L116 34 L98 18 L30 18 Z" fill="url(#chedGrad)" stroke="#C66B04" stroke-width="1.5" stroke-linejoin="round"/>
-</svg>
