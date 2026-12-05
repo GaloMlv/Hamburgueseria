@@ -792,12 +792,6 @@ export function BurgerCustomizer({
               ${renderCategoryItems(activeCategory)}
             </div>
 
-            <!-- Quick Companion Patty Counter below Pan (Matches Burger Reference Mockup) -->
-            ${mode === "burger" &&
-            activeCategory?.key === "pan" &&
-            pattyIngredient &&
-            html`${renderCategoryItems({ key: "medallon" })}`}
-
             <!-- Kitchen Notes -->
             <div class="bg-roti-espresso border border-white/10 rounded-xl p-3.5 sm:p-4">
               <input
@@ -811,8 +805,8 @@ export function BurgerCustomizer({
           </div>
         </div>
 
-        <!-- Bottom Summary Bar (Matches Reference Mockup + Visible on Mobile!) -->
-        <div class="sticky bottom-14 md:static z-20 bg-roti-espresso/95 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-6 shadow-2xl">
+        <!-- Bottom Summary Bar (Matches Reference Mockup, non-overlapping on mobile) -->
+        <div class="bg-roti-espresso border border-white/15 rounded-2xl p-4 sm:p-6 shadow-xl">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-center">
             <!-- Visual Preview -->
             <div class="hidden sm:block lg:col-span-3">
