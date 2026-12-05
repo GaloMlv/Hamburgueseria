@@ -169,11 +169,11 @@ export function Navbar({
           )}
         </nav>
 
-        <!-- Actions (NO Admin next to Cart — Admin stays inside dropdown/footer) -->
+        <!-- Actions (Cart hidden on mobile since MobileBottomBar displays it) -->
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
           <button
             onClick=${onOpenCart}
-            class="inline-flex items-center gap-2 bg-roti-amber hover:bg-amber-400 text-roti-void font-bold px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm transition active:scale-95"
+            class="hidden md:inline-flex items-center gap-2 bg-roti-amber hover:bg-amber-400 text-roti-void font-bold px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm transition active:scale-95"
             aria-label="Abrir carrito"
           >
             <${Icon} name="bag" className="w-4 h-4" />
@@ -223,20 +223,10 @@ export function Navbar({
               setMobileMenuOpen(false);
               onOpenOrderTracking();
             }}
-            class="w-full text-left px-3 py-3 text-sm font-semibold text-roti-cream hover:text-roti-amber border-b border-white/5 flex items-center justify-between"
+            class="w-full text-left px-3 py-3 text-sm font-semibold text-roti-cream hover:text-roti-amber flex items-center justify-between"
           >
             <span>Estado del pedido</span>
             <${Icon} name="bag" className="w-4 h-4 text-roti-stone" />
-          </button>
-          <button
-            onClick=${() => {
-              setMobileMenuOpen(false);
-              onNavigate(activeView === "admin" ? "store" : "admin");
-            }}
-            class="w-full text-left px-3 py-3 text-sm font-semibold text-roti-amber flex items-center justify-between"
-          >
-            <span>${activeView === "admin" ? "Volver a la tienda" : "Panel Administrativo"}</span>
-            <${Icon} name="lock" className="w-4 h-4" />
           </button>
         </div>
       `}
