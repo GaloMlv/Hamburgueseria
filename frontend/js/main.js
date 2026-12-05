@@ -152,7 +152,7 @@ function App() {
   if (!bootstrap) {
     return html`
       <div class="min-h-screen flex flex-col items-center justify-center bg-roti-void text-roti-cream p-6">
-        <img src="/static/images/logo-rb.svg" alt="Roti Bombal" class="w-20 h-20 mb-4 animate-pulse" />
+        <img src="/static/images/logo-wordmark.png" alt="Roti Bombal" class="h-12 w-auto mb-4 animate-pulse object-contain" />
         <p class="font-display tracking-widest text-2xl text-roti-amber">CARGANDO CARTA DE ROTI BOMBAL...</p>
       </div>
     `;

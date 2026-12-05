@@ -170,6 +170,7 @@ class RotiBombalTests(unittest.TestCase):
         self.assertEqual(requests.get(f"{BASE_URL}/", timeout=5).status_code, 200)
         self.assertEqual(requests.get(f"{BASE_URL}/admin", timeout=5).status_code, 200)
         self.assertEqual(requests.get(f"{BASE_URL}/static/images/logo-rb.svg", timeout=5).status_code, 200)
+        self.assertEqual(requests.get(f"{BASE_URL}/static/images/logo-wordmark.png", timeout=5).status_code, 200)
         self.assertEqual(requests.get(f"{BASE_URL}/static/images/hero-burger.webp", timeout=5).status_code, 200)
         for asset in (
             "/static/images/empanadas.webp",

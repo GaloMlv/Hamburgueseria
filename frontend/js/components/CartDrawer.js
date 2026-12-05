@@ -97,11 +97,8 @@ export function CartDrawer({
         <div class="p-4 sm:p-5 border-b border-white/10 bg-roti-void space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <img src="/static/images/logo-rb.svg" alt="RB" class="w-8 h-8 rounded-full" />
-              <div>
-                <h2 class="font-display font-extrabold text-xl text-white uppercase">Tu Pedido</h2>
-                <p class="text-[11px] text-roti-stone">${items.length} ítem(s) en carrito</p>
-              </div>
+              <img src="/static/images/logo-wordmark.png" alt="Roti Bombal" class="h-6 w-auto object-contain" />
+              <p class="text-[11px] text-roti-stone">${items.length} ítem(s) en carrito</p>
             </div>
             <button
               onClick=${() => {

@@ -110,12 +110,9 @@ export function Footer({ business, onNavigate, onOpenOrderTracking }) {
   return html`
     <footer class="bg-roti-void pt-12 pb-24 md:pb-12 border-t border-white/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div class="flex items-center gap-3">
-          <img src="/static/images/logo-rb.svg" alt="Roti Bombal" class="w-10 h-10 rounded-full" />
-          <div>
-            <p class="font-display font-extrabold text-lg text-white">ROTI BOMBAL</p>
-            <p class="text-xs text-roti-stone">${business?.city || "San Rafael, Mendoza"} · ${business?.slogan}</p>
-          </div>
+        <div class="flex flex-col sm:flex-row items-center gap-3">
+          <img src="/static/images/logo-wordmark.png" alt="Roti Bombal" class="h-8 w-auto object-contain" />
+          <p class="text-xs text-roti-stone">${business?.city || "San Rafael, Mendoza"} · ${business?.slogan}</p>
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-roti-stone">

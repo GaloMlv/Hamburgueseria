@@ -77,21 +77,14 @@ export function Navbar({
               e.preventDefault();
               onNavigate("store", "#inicio");
             }}
-            class="flex items-center gap-2.5 sm:gap-3 group min-w-0"
+            class="flex items-center group shrink-0"
+            aria-label="Roti Bombal Inicio"
           >
             <img
-              src="/static/images/logo-rb.svg"
+              src="/static/images/logo-wordmark.png"
               alt="Roti Bombal"
-              class="w-8 h-8 sm:w-11 sm:h-11 rounded-full border border-white/15 group-hover:border-roti-amber transition shrink-0"
+              class="h-7 sm:h-9 w-auto object-contain shrink-0 group-hover:opacity-90 transition"
             />
-            <div class="leading-none min-w-0">
-              <span class="font-display font-extrabold text-sm sm:text-xl tracking-tight text-roti-cream whitespace-nowrap block">
-                ROTI BOMBAL
-              </span>
-              <p class="hidden sm:block text-[10px] text-roti-stone tracking-widest uppercase mt-1 truncate">
-                ${business?.slogan || "¡SE PRENDIERON LAS COCINAS!"}
-              </p>
-            </div>
           </a>
 
           <!-- Interactive Open/Closed Status + Schedule Dropdown -->

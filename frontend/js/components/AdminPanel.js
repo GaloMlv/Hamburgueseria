@@ -78,7 +78,7 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
       <section class="min-h-[80vh] flex items-center justify-center px-4 py-12 bg-roti-void">
         <div class="w-full max-w-md bg-roti-card border border-white/15 rounded-3xl p-7 sm:p-8 shadow-2xl space-y-6">
           <div class="text-center space-y-2">
-            <img src="/static/images/logo-rb.svg" alt="Roti Bombal" class="w-16 h-16 mx-auto rounded-full" />
+            <img src="/static/images/logo-wordmark.png" alt="Roti Bombal" class="h-10 w-auto mx-auto object-contain" />
             <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-roti-amber">
               Acceso Protegido
             </span>
@@ -204,7 +204,7 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
         <!-- Admin Top Bar -->
         <div class="flex flex-wrap items-center justify-between gap-4 bg-roti-card border border-white/10 rounded-2xl p-4 sm:p-5">
           <div class="flex items-center gap-3">
-            <img src="/static/images/logo-rb.svg" alt="RB" class="w-10 h-10 rounded-full" />
+            <img src="/static/images/logo-wordmark.png" alt="Roti Bombal" class="h-8 w-auto object-contain" />
             <div>
               <h1 class="font-display text-3xl text-white">ADMINISTRACIÓN ROTI BOMBAL</h1>
               <p class="text-xs text-roti-stone">Gestión integral en vivo · SQLite persistente</p>

@@ -484,7 +484,7 @@ export function BurgerCustomizer({
               <button
                 type="button"
                 onClick=${() => setQty(pattyIngredient, -1)}
-                class="w-10 h-10 rounded-full border border-white/25 hover:border-orange-500 text-lg font-bold text-white flex items-center justify-center transition"
+                class="w-10 h-10 rounded-full border border-white/25 hover:border-roti-amber text-lg font-bold text-white flex items-center justify-center transition"
                 aria-label="Restar medallón"
               >
                 -
@@ -495,7 +495,7 @@ export function BurgerCustomizer({
               <button
                 type="button"
                 onClick=${() => setQty(pattyIngredient, 1)}
-                class="w-10 h-10 rounded-full border border-white/25 hover:border-orange-500 text-lg font-bold text-orange-400 flex items-center justify-center transition"
+                class="w-10 h-10 rounded-full border border-white/25 hover:border-roti-amber text-lg font-bold text-roti-amber flex items-center justify-center transition"
                 aria-label="Sumar medallón"
               >
                 +
@@ -528,13 +528,13 @@ export function BurgerCustomizer({
                   onClick=${() => selectSingleInGroup(cat.key, ing.id)}
                   class=${`relative rounded-xl border p-3 sm:p-4 text-center transition flex flex-col items-center justify-between gap-2 ${
                     isActive
-                      ? "border-orange-500 bg-orange-500/10"
+                      ? "border-roti-amber bg-roti-amber/10"
                       : "border-white/10 bg-roti-void hover:border-white/25"
                   }`}
                 >
                   ${isActive &&
                   html`
-                    <span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-orange-500 text-white flex items-center justify-center">
+                    <span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-roti-amber text-roti-void flex items-center justify-center">
                       <${Icon} name="check" className="w-3 h-3" />
                     </span>
                   `}
@@ -545,7 +545,7 @@ export function BurgerCustomizer({
                   />
                   <div class="space-y-0.5">
                     <p class="text-xs sm:text-sm font-bold text-white leading-tight">${ing.name}</p>
-                    <p class="text-[11px] font-semibold text-orange-400">
+                    <p class="text-[11px] font-semibold text-roti-amber">
                       ${ing.price > 0 ? `+${formatARS(ing.price)}` : "Incluido"}
                     </p>
                   </div>
@@ -559,13 +559,13 @@ export function BurgerCustomizer({
                   key=${ing.id}
                   class=${`relative rounded-xl border p-3 sm:p-3.5 text-center transition flex flex-col items-center justify-between gap-2 ${
                     isActive
-                      ? "border-orange-500 bg-orange-500/10"
+                      ? "border-roti-amber bg-roti-amber/10"
                       : "border-white/10 bg-roti-void"
                   }`}
                 >
                   ${isActive &&
                   html`
-                    <span class="absolute top-2 right-2 min-w-[20px] h-5 px-1 rounded-full bg-orange-500 text-white text-[11px] font-extrabold flex items-center justify-center">
+                    <span class="absolute top-2 right-2 min-w-[20px] h-5 px-1 rounded-full bg-roti-amber text-roti-void text-[11px] font-extrabold flex items-center justify-center">
                       ${qty}
                     </span>
                   `}
@@ -576,7 +576,7 @@ export function BurgerCustomizer({
                   />
                   <div class="space-y-0.5">
                     <p class="text-xs font-bold text-white leading-tight">${ing.name}</p>
-                    <p class="text-[11px] font-semibold text-orange-400">
+                    <p class="text-[11px] font-semibold text-roti-amber">
                       ${ing.price > 0 ? `+${formatARS(ing.price)} c/u` : "Sin cargo"}
                     </p>
                   </div>
@@ -593,7 +593,7 @@ export function BurgerCustomizer({
                     <button
                       type="button"
                       onClick=${() => setQty(ing, 1)}
-                      class="px-2.5 py-0.5 text-xs font-bold text-orange-400 hover:text-orange-300"
+                      class="px-2.5 py-0.5 text-xs font-bold text-roti-amber hover:text-amber-300"
                       aria-label=${`Agregar ${ing.name}`}
                     >
                       +
@@ -610,7 +610,7 @@ export function BurgerCustomizer({
                 onClick=${() => toggleIngredient(ing)}
                 class=${`relative rounded-xl border p-3 sm:p-4 text-center transition flex flex-col items-center justify-between gap-2 ${
                   isActive
-                    ? "border-orange-500 bg-orange-500/10"
+                    ? "border-roti-amber bg-roti-amber/10"
                     : ing.is_default
                     ? "border-red-500/40 bg-red-950/20"
                     : "border-white/10 bg-roti-void hover:border-white/25"
@@ -618,7 +618,7 @@ export function BurgerCustomizer({
               >
                 ${isActive &&
                 html`
-                  <span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-orange-500 text-white flex items-center justify-center">
+                  <span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-roti-amber text-roti-void flex items-center justify-center">
                     <${Icon} name="check" className="w-3 h-3" />
                   </span>
                 `}
@@ -629,7 +629,7 @@ export function BurgerCustomizer({
                 />
                 <div class="space-y-0.5">
                   <p class="text-xs font-bold text-white leading-tight">${ing.name}</p>
-                  <p class=${`text-[11px] font-semibold ${!isActive && ing.is_default ? "text-red-300" : "text-orange-400"}`}>
+                  <p class=${`text-[11px] font-semibold ${!isActive && ing.is_default ? "text-red-300" : "text-roti-amber"}`}>
                     ${!isActive && ing.is_default
                       ? "Quitado (tocar para sumar)"
                       : ing.price > 0
@@ -652,24 +652,24 @@ export function BurgerCustomizer({
                 onClick=${() => setLomoSize("individual")}
                 class=${`p-3.5 rounded-xl border text-left transition flex items-center justify-between ${
                   lomoSize === "individual"
-                    ? "border-orange-500 bg-orange-500/10 text-white"
+                    ? "border-roti-amber bg-roti-amber/10 text-white"
                     : "border-white/10 bg-roti-void text-roti-stone"
                 }`}
               >
                 <span class="text-xs sm:text-sm font-bold text-white">Individual</span>
-                <span class="text-xs font-bold text-orange-400">Base ${formatARS(lomoBasePrice)}</span>
+                <span class="text-xs font-bold text-roti-amber">Base ${formatARS(lomoBasePrice)}</span>
               </button>
               <button
                 type="button"
                 onClick=${() => setLomoSize("compartir")}
                 class=${`p-3.5 rounded-xl border text-left transition flex items-center justify-between ${
                   lomoSize === "compartir"
-                    ? "border-orange-500 bg-orange-500/10 text-white"
+                    ? "border-roti-amber bg-roti-amber/10 text-white"
                     : "border-white/10 bg-roti-void text-roti-stone"
                 }`}
               >
                 <span class="text-xs sm:text-sm font-bold text-white">Para compartir (2/3 personas)</span>
-                <span class="text-xs font-bold text-orange-400">+${formatARS(lomoShareExtra)}</span>
+                <span class="text-xs font-bold text-roti-amber">+${formatARS(lomoShareExtra)}</span>
               </button>
             </div>
           </div>
@@ -696,7 +696,7 @@ export function BurgerCustomizer({
               onClick=${() => switchMode("burger")}
               class=${`px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider transition ${
                 mode === "burger"
-                  ? "bg-orange-500 text-white"
+                  ? "bg-roti-amber text-roti-void"
                   : "text-roti-stone hover:text-white"
               }`}
             >
@@ -707,7 +707,7 @@ export function BurgerCustomizer({
               onClick=${() => switchMode("lomo")}
               class=${`px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider transition ${
                 mode === "lomo"
-                  ? "bg-orange-500 text-white"
+                  ? "bg-roti-amber text-roti-void"
                   : "text-roti-stone hover:text-white"
               }`}
             >
@@ -722,7 +722,7 @@ export function BurgerCustomizer({
             <p class="font-display font-black text-2xl sm:text-3xl text-white uppercase tracking-tight leading-none">
               ${mode === "lomo" ? "ARMÁ TU PROPIO" : "ARMÁ TU PROPIA"}
             </p>
-            <h2 class="font-display font-black text-4xl sm:text-6xl text-orange-500 uppercase leading-[0.95] tracking-tight">
+            <h2 class="font-display font-black text-4xl sm:text-6xl text-roti-amber uppercase leading-[0.95] tracking-tight">
               ${mode === "lomo" ? "LOMO" : "HAMBURGUESA"}
             </h2>
             <p class="text-xs sm:text-sm text-roti-stone max-w-md pt-1">
@@ -757,7 +757,7 @@ export function BurgerCustomizer({
                   onClick=${() => setActiveCategoryKey(cat.key)}
                   class=${`shrink-0 lg:w-full flex items-center justify-between gap-3 px-3.5 py-2.5 sm:py-3 rounded-xl border text-left transition ${
                     active
-                      ? "bg-orange-500/15 border-orange-500 text-white"
+                      ? "bg-roti-amber/15 border-roti-amber text-white"
                       : "bg-roti-espresso border-white/10 text-roti-stone hover:border-white/25 hover:text-white"
                   }`}
                 >
@@ -769,7 +769,7 @@ export function BurgerCustomizer({
                     />
                     <span class="font-bold text-xs sm:text-sm whitespace-nowrap">${cat.label}</span>
                   </div>
-                  <span class=${`hidden lg:inline text-xs font-bold ${active ? "text-orange-400" : "text-roti-stone/50"}`}>
+                  <span class=${`hidden lg:inline text-xs font-bold ${active ? "text-roti-amber" : "text-roti-stone/50"}`}>
                     ›
                   </span>
                 </button>
@@ -784,7 +784,7 @@ export function BurgerCustomizer({
                 <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white">
                   ${activeCategory?.prompt || ""}
                 </h3>
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-orange-400">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-roti-amber">
                   ${activeCategory?.label}
                 </span>
               </div>
@@ -805,7 +805,7 @@ export function BurgerCustomizer({
                 value=${notes}
                 onInput=${(e) => setNotes(e.target.value)}
                 placeholder="Indicaciones especiales para la cocina (ej: pan bien dorado, salsas aparte)..."
-                class="w-full bg-roti-void border border-white/15 rounded-lg px-3.5 py-2 text-xs sm:text-sm text-white placeholder-roti-stone/50 focus:outline-none focus:border-orange-500"
+                class="w-full bg-roti-void border border-white/15 rounded-lg px-3.5 py-2 text-xs sm:text-sm text-white placeholder-roti-stone/50 focus:outline-none focus:border-roti-amber"
               />
             </div>
           </div>
@@ -825,7 +825,7 @@ export function BurgerCustomizer({
                 <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white">
                   ${mode === "lomo" ? "Tu lomo" : "Tu hamburguesa"}
                 </h3>
-                <span class="sm:hidden font-display font-black text-2xl text-orange-400">
+                <span class="sm:hidden font-display font-black text-2xl text-roti-amber">
                   ${formatARS(totalPrice)}
                 </span>
               </div>
@@ -834,7 +834,7 @@ export function BurgerCustomizer({
                 ${selectedList.slice(0, 8).map(
                   (item, idx) => html`
                     <div key=${idx} class="flex items-center gap-1.5 truncate">
-                      <span class="text-orange-500 font-bold shrink-0">✓</span>
+                      <span class="text-roti-amber font-bold shrink-0">✓</span>
                       <span class="truncate">${item}</span>
                     </div>
                   `
@@ -842,7 +842,7 @@ export function BurgerCustomizer({
               </div>
               ${removedDefaults.length > 0 &&
               html`
-                <p class="text-[11px] text-orange-300">
+                <p class="text-[11px] text-red-300">
                   Sin: ${removedDefaults.join(", ")}
                 </p>
               `}
@@ -872,7 +872,7 @@ export function BurgerCustomizer({
                   class=${`flex-1 lg:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-3 rounded-full font-extrabold text-xs sm:text-sm transition ${
                     justAdded
                       ? "bg-roti-green text-white"
-                      : "bg-orange-500 hover:bg-orange-400 text-white"
+                      : "bg-roti-amber hover:bg-amber-400 text-roti-void"
                   }`}
                 >
                   <${Icon} name=${justAdded ? "check" : "bag"} className="w-4 h-4" />
