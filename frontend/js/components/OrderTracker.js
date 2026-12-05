@@ -147,9 +147,7 @@ export function OrderStatusPanel({ initialOrderId }) {
                   }`}
                 >
                   <div class="flex items-center gap-2">
-                    <span class=${`text-[10px] font-bold uppercase tracking-widest ${active ? "text-roti-amber" : done ? "text-emerald-300" : "text-roti-stone"}`}>
-                      0${idx + 1}
-                    </span>
+                    <span class=${`w-2 h-2 rounded-full ${active ? "bg-roti-amber" : done ? "bg-emerald-400" : "bg-white/25"}`}></span>
                     <span class="font-bold text-xs text-white">${st.label}</span>
                   </div>
                   <p class="text-[11px] text-roti-stone">${st.desc}</p>

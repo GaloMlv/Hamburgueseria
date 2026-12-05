@@ -141,7 +141,7 @@ export function BurgerRecommender({ products, onAddToCart, onCustomizeBurger }) 
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4 border-b border-white/10 pb-3 sm:pb-5">
           <div>
             <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-greenGlow">
-              04 · Asistente de Carta Completa
+              Asistente de Carta Completa
             </p>
             <h2 class="font-display font-extrabold text-2xl sm:text-5xl text-white uppercase mt-0.5 sm:mt-1">
               ¿Qué pedimos hoy?

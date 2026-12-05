@@ -44,14 +44,13 @@ function StudioStackCanvas({ layers, mode, lomoSize }) {
     const drawAll = async () => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const ordered = [...layers].reverse(); // bottom bun first -> top bun last
+      const ordered = [...layers].reverse();
       const imgs = await Promise.all(ordered.map((l) => loadLayerImage(l.key)));
       if (cancelled || !canvasRef.current) return;
 
-      const W = 520;
-      const baseW = mode === "lomo" ? (lomoSize === "compartir" ? 415 : 375) : 290;
+      const W = 400;
+      const baseW = mode === "lomo" ? (lomoSize === "compartir" ? 320 : 295) : 230;
 
-      // Measure full stacked height first so we center & auto-fit cleanly even for 4 patties!
       const items = [];
       let totalStackH = 0;
       ordered.forEach((layer, idx) => {
@@ -59,16 +58,16 @@ function StudioStackCanvas({ layers, mode, lomoSize }) {
         if (!img || !img.naturalWidth) return;
         const geo = getLayerGeometry(layer.key);
         const tw = Math.round(baseW * geo.wRatio);
-        const th = Math.max(10, Math.round(img.naturalHeight * (tw / img.naturalWidth)));
+        const th = Math.max(8, Math.round(img.naturalHeight * (tw / img.naturalWidth)));
         const step = Math.round(th * geo.stepRatio);
-        items.push({ img, tw, th, step, key: layer.key });
+        items.push({ img, tw, th, step });
         totalStackH += idx === ordered.length - 1 ? th : step;
       });
 
-      const padY = 26;
-      const maxCanvasH = 380;
+      const padY = 18;
+      const maxCanvasH = 290;
       const fitScale = totalStackH > maxCanvasH - padY * 2 ? (maxCanvasH - padY * 2) / totalStackH : 1.0;
-      const H = Math.max(255, Math.min(395, Math.round(totalStackH * fitScale + padY * 2)));
+      const H = Math.max(195, Math.min(300, Math.round(totalStackH * fitScale + padY * 2)));
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(W * dpr);
@@ -79,22 +78,14 @@ function StudioStackCanvas({ layers, mode, lomoSize }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
 
-      // Subtle warm grill spotlight backdrop
-      const glow = ctx.createRadialGradient(W / 2, H * 0.55, 20, W / 2, H * 0.55, W * 0.48);
-      glow.addColorStop(0, "rgba(245, 166, 35, 0.14)");
-      glow.addColorStop(1, "rgba(17, 17, 17, 0)");
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, W, H);
-
-      // Soft contact shadow directly under base bun
       const groundY = H - padY;
       ctx.save();
-      const groundGrad = ctx.createRadialGradient(W / 2, groundY, 10, W / 2, groundY, baseW * 0.58 * fitScale);
-      groundGrad.addColorStop(0, "rgba(0,0,0,0.82)");
+      const groundGrad = ctx.createRadialGradient(W / 2, groundY, 8, W / 2, groundY, baseW * 0.58 * fitScale);
+      groundGrad.addColorStop(0, "rgba(0,0,0,0.85)");
       groundGrad.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = groundGrad;
       ctx.beginPath();
-      ctx.ellipse(W / 2, groundY - 2, baseW * 0.56 * fitScale, 16, 0, 0, Math.PI * 2);
+      ctx.ellipse(W / 2, groundY - 2, baseW * 0.54 * fitScale, 12, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
@@ -107,8 +98,8 @@ function StudioStackCanvas({ layers, mode, lomoSize }) {
 
         ctx.save();
         ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
-        ctx.shadowBlur = 13;
-        ctx.shadowOffsetY = 5;
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 4;
         ctx.drawImage(it.img, dx, dy, dw, dh);
         ctx.restore();
 
@@ -124,8 +115,8 @@ function StudioStackCanvas({ layers, mode, lomoSize }) {
   return html`
     <canvas
       ref=${canvasRef}
-      aria-label=${mode === "lomo" ? "Vista previa dinámica de Lomo Roti Custom" : "Vista previa dinámica de Roti Custom"}
-      class="w-full h-auto max-h-[215px] sm:max-h-[360px] object-contain block mx-auto"
+      aria-label=${mode === "lomo" ? "Vista previa dinámica de Tu Lomo" : "Vista previa dinámica de Tu Hamburguesa"}
+      class="w-full h-auto max-h-[120px] sm:max-h-[150px] object-contain block mx-auto"
     ></canvas>
   `;
 }
@@ -145,21 +136,25 @@ export function BurgerCustomizer({
 
   const [mode, setMode] = useState("burger"); // "burger" | "lomo"
   const [lomoSize, setLomoSize] = useState("individual"); // "individual" | "compartir"
+  const [activeCategoryKey, setActiveCategoryKey] = useState("pan");
 
   const buildDefaultState = (targetMode = mode) => {
     const counts = {};
     if (targetMode === "lomo") {
-      const lomoPan = ingredients.find((i) => i.group_key === "lomo_pan");
-      const lomoMeat = ingredients.find((i) => i.group_key === "lomo_carne" && i.is_default) || ingredients.find((i) => i.group_key === "lomo_carne");
+      const lomoPan = ingredients.find((i) => i.group_key === "lomo_pan" && i.enabled !== false);
+      const lomoMeat =
+        ingredients.find((i) => i.group_key === "lomo_carne" && i.is_default && i.enabled !== false) ||
+        ingredients.find((i) => i.group_key === "lomo_carne" && i.enabled !== false);
       if (lomoPan) counts[lomoPan.id] = 1;
       if (lomoMeat) counts[lomoMeat.id] = 1;
     } else {
       const defaultBun =
-        ingredients.find((i) => i.group_key === "pan" && i.is_default) ||
-        ingredients.find((i) => i.group_key === "pan");
+        ingredients.find((i) => i.group_key === "pan" && i.is_default && i.enabled !== false) ||
+        ingredients.find((i) => i.group_key === "pan" && i.enabled !== false);
       if (defaultBun) counts[defaultBun.id] = 1;
     }
     for (const ing of ingredients) {
+      if (ing.enabled === false) continue;
       if (!["pan", "lomo_pan", "lomo_carne"].includes(ing.group_key) && ing.is_default) {
         counts[ing.id] = 1;
       }
@@ -181,6 +176,8 @@ export function BurgerCustomizer({
 
   const switchMode = (nextMode) => {
     setMode(nextMode);
+    setActiveCategoryKey(nextMode === "lomo" ? "lomo_pan" : "pan");
+    setLomoSize("individual");
     setCounts(buildDefaultState(nextMode));
     setRemovedDefaults([]);
     setNotes("");
@@ -192,6 +189,7 @@ export function BurgerCustomizer({
     const isLomo = (presetBurger.title || "").toLowerCase().includes("lomo");
     const targetMode = isLomo ? "lomo" : "burger";
     setMode(targetMode);
+    setActiveCategoryKey(isLomo ? "lomo_carne" : "pan");
     const next = {};
 
     const desc = (presetBurger.description || "").toLowerCase();
@@ -240,6 +238,7 @@ export function BurgerCustomizer({
   }, [presetBurger, ingredients]);
 
   const handleReset = () => {
+    setLomoSize("individual");
     setCounts(buildDefaultState(mode));
     setRemovedDefaults([]);
     setNotes("");
@@ -284,31 +283,40 @@ export function BurgerCustomizer({
     setQty(ing, active ? 0 : 1, true);
   };
 
-  const grouped = useMemo(() => {
-    const order =
+  const sidebarCategories = useMemo(() => {
+    const spec =
       mode === "lomo"
         ? [
-            { key: "lomo_carne", title: "1. Corte de carne del Lomo", hint: "Vacío al disco desmenuzado o 400 g de Bife" },
-            { key: "queso", title: "2. Quesos", hint: "Cheddar, Tivo gratinado o Barra clásico" },
-            { key: "ingrediente", title: "3. Frescos y eliminaciones", hint: "Activá o quitá ingredientes base" },
-            { key: "salsa", title: "4. Salsas de la casa", hint: "Lactonesa, barbacoa y variantes" },
-            { key: "adicional", title: "5. Adicionales", hint: "Panceta, huevo, jamón y extras" },
+            { key: "lomo_pan", label: "Pan", prompt: "Seleccioná el pan", icon: "lomo-bun-top" },
+            { key: "lomo_carne", label: "Carne", prompt: "¿Qué carne y tamaño preferís?", icon: "lomo-bife" },
+            { key: "queso", label: "Quesos", prompt: "Elegí los quesos", icon: "cheddar" },
+            { key: "ingrediente", label: "Ingredientes", prompt: "Frescos y eliminaciones", icon: "lettuce" },
+            { key: "salsa", label: "Salsas", prompt: "Salsas de la casa", icon: "sauce-lactonesa" },
+            { key: "adicional", label: "Extras", prompt: "Sumá adicionales", icon: "bacon" },
           ]
         : [
-            { key: "pan", title: "1. Pan", hint: "Base artesanal de tu burger" },
-            { key: "medallon", title: "2. Cantidad de Medallones", hint: "Hasta 4 medallones a la plancha" },
-            { key: "queso", title: "3. Quesos", hint: "Cheddar, Tivo gratinado o Barra clásico" },
-            { key: "ingrediente", title: "4. Frescos y eliminaciones", hint: "Activá o quitá ingredientes base" },
-            { key: "salsa", title: "5. Salsas de la casa", hint: "Lactonesa, barbacoa y variantes" },
-            { key: "adicional", title: "6. Adicionales", hint: "Panceta, huevo, jamón y extras" },
+            { key: "pan", label: "Pan", prompt: "Seleccioná el pan", icon: "bun-brioche" },
+            { key: "medallon", label: "Medallones", prompt: "¿Cuántos medallones querés?", icon: "patty" },
+            { key: "queso", label: "Quesos", prompt: "Elegí los quesos", icon: "cheddar" },
+            { key: "ingrediente", label: "Ingredientes", prompt: "Frescos y eliminaciones", icon: "lettuce" },
+            { key: "salsa", label: "Salsas", prompt: "Salsas de la casa", icon: "sauce-lactonesa" },
+            { key: "adicional", label: "Extras", prompt: "Sumá adicionales", icon: "bacon" },
           ];
-    return order
-      .map((g) => ({
-        ...g,
-        items: ingredients.filter((i) => i.group_key === g.key),
+    return spec
+      .map((s) => ({
+        ...s,
+        items: ingredients.filter((i) => i.group_key === s.key && i.enabled !== false),
       }))
-      .filter((g) => g.items.length > 0);
+      .filter((s) => s.items.length > 0);
   }, [ingredients, mode]);
+
+  useEffect(() => {
+    if (sidebarCategories.length > 0 && !sidebarCategories.some((c) => c.key === activeCategoryKey)) {
+      setActiveCategoryKey(sidebarCategories[0].key);
+    }
+  }, [sidebarCategories, activeCategoryKey]);
+
+  const activeCategory = sidebarCategories.find((c) => c.key === activeCategoryKey) || sidebarCategories[0];
 
   const { totalPrice, selectedList, visualLayers } = useMemo(() => {
     let price =
@@ -320,8 +328,16 @@ export function BurgerCustomizer({
 
     if (mode === "lomo") {
       list.push(lomoSize === "compartir" ? "Para compartir (2/3 personas)" : "Individual");
-      list.push("Pan artesanal de Lomo");
-      layers.push({ id: "lomo-top", key: "lomo-bun-top", z: 40, label: "Pan artesanal de Lomo", marginBottom: "-12px", widthCls: "w-full" });
+      const lomoPan =
+        ingredients.find((i) => i.group_key === "lomo_pan" && (counts[i.id] || 0) > 0) ||
+        ingredients.find((i) => i.group_key === "lomo_pan");
+      if (lomoPan) {
+        price += Number(lomoPan.price || 0);
+        list.push(lomoPan.name);
+      } else {
+        list.push("Pan artesanal de Lomo");
+      }
+      layers.push({ id: "lomo-top", key: "lomo-bun-top", z: 40, label: lomoPan?.name || "Pan artesanal de Lomo" });
     } else {
       const selectedBun =
         ingredients.find((i) => i.group_key === "pan" && (counts[i.id] || 0) > 0) ||
@@ -329,28 +345,20 @@ export function BurgerCustomizer({
       if (selectedBun) {
         price += Number(selectedBun.price || 0);
         list.push(selectedBun.name);
-        layers.push({ id: `top-${selectedBun.id}`, key: selectedBun.layer_key, z: 40, label: selectedBun.name, marginBottom: "-10px", widthCls: "w-full" });
+        layers.push({ id: `top-${selectedBun.id}`, key: selectedBun.layer_key, z: 40, label: selectedBun.name });
       }
     }
 
     for (const ing of ingredients.filter((i) => i.group_key === "salsa" && (counts[i.id] || 0) > 0)) {
       price += Number(ing.price || 0);
       list.push(ing.name);
-      layers.push({ id: `s-${ing.id}`, key: ing.layer_key, z: 35, label: ing.name, marginBottom: "-10px", widthCls: "w-[74%]" });
+      layers.push({ id: `s-${ing.id}`, key: ing.layer_key, z: 35, label: ing.name });
     }
 
     for (const ing of ingredients.filter((i) => i.group_key === "ingrediente" && (counts[i.id] || 0) > 0)) {
       price += Number(ing.price || 0);
       list.push(ing.name);
-      const isOnion = (ing.layer_key || "").includes("onion");
-      layers.push({
-        id: `v-${ing.id}`,
-        key: ing.layer_key,
-        z: 30,
-        label: ing.name,
-        marginBottom: "-12px",
-        widthCls: isOnion ? "w-[86%]" : "w-[96%]",
-      });
+      layers.push({ id: `v-${ing.id}`, key: ing.layer_key, z: 30, label: ing.name });
     }
 
     for (const ing of ingredients.filter((i) => i.group_key === "adicional" && (counts[i.id] || 0) > 0)) {
@@ -358,16 +366,8 @@ export function BurgerCustomizer({
       price += q * Number(ing.price || 0);
       list.push(q > 1 ? `${q}x ${ing.name}` : ing.name);
       if (ing.layer_key !== "extra-fries-cheddar") {
-        const isEgg = ing.layer_key === "egg";
         for (let k = 0; k < q; k++) {
-          layers.push({
-            id: `a-${ing.id}-${k}`,
-            key: ing.layer_key,
-            z: 25,
-            label: ing.name,
-            marginBottom: isEgg ? "-14px" : "-12px",
-            widthCls: isEgg ? "w-[82%]" : "w-[94%]",
-          });
+          layers.push({ id: `a-${ing.id}-${k}`, key: ing.layer_key, z: 25, label: ing.name });
         }
       }
     }
@@ -384,14 +384,14 @@ export function BurgerCustomizer({
         ingredients.find((i) => i.group_key === "lomo_carne" && (counts[i.id] || 0) > 0) ||
         ingredients.find((i) => i.group_key === "lomo_carne");
       if (activeCheeses[0]) {
-        layers.push({ id: "lomo-ch-0", key: activeCheeses[0].layer_key, z: 21, label: activeCheeses[0].name, marginBottom: "-20px", widthCls: "w-[96%]" });
+        layers.push({ id: "lomo-ch-0", key: activeCheeses[0].layer_key, z: 21, label: activeCheeses[0].name });
       }
       if (lomoMeat) {
         price += Number(lomoMeat.price || 0);
         list.push(lomoMeat.name);
-        layers.push({ id: `lm-${lomoMeat.id}`, key: lomoMeat.layer_key, z: 18, label: lomoMeat.name, marginBottom: "-10px", widthCls: "w-[96%]" });
+        layers.push({ id: `lm-${lomoMeat.id}`, key: lomoMeat.layer_key, z: 18, label: lomoMeat.name });
       }
-      layers.push({ id: "lomo-bottom", key: "lomo-bun-bottom", z: 1, label: "Base de pan de Lomo", marginBottom: "0px", widthCls: "w-full" });
+      layers.push({ id: "lomo-bottom", key: "lomo-bun-bottom", z: 1, label: "Base de pan de Lomo" });
     } else {
       const patty = ingredients.find((i) => i.group_key === "medallon");
       const pattyCount = patty ? Math.max(1, counts[patty.id] || 1) : 1;
@@ -408,68 +408,28 @@ export function BurgerCustomizer({
       for (let pIdx = 0; pIdx < pattyCount; pIdx++) {
         if (remainingCheeses[pIdx]) {
           const ch = remainingCheeses[pIdx];
-          layers.push({ id: `ch-${ch.id}-${pIdx}`, key: ch.layer_key, z: 20 - pIdx * 2, label: ch.name, marginBottom: "-22px", widthCls: "w-[96%]" });
+          layers.push({ id: `ch-${ch.id}-${pIdx}`, key: ch.layer_key, z: 20 - pIdx * 2, label: ch.name });
         }
-        layers.push({ id: `patty-${pIdx}`, key: "patty", z: 19 - pIdx * 2, label: "Medallón a la plancha", marginBottom: "-10px", widthCls: "w-[94%]" });
+        layers.push({ id: `patty-${pIdx}`, key: "patty", z: 19 - pIdx * 2, label: "Medallón a la plancha" });
       }
       for (let extraIdx = pattyCount; extraIdx < remainingCheeses.length; extraIdx++) {
         const ch = remainingCheeses[extraIdx];
-        layers.push({ id: `ch-extra-${extraIdx}`, key: ch.layer_key, z: 22, label: ch.name, marginBottom: "-20px", widthCls: "w-[96%]" });
+        layers.push({ id: `ch-extra-${extraIdx}`, key: ch.layer_key, z: 22, label: ch.name });
       }
-      layers.push({ id: "bun-bottom", key: "bun-bottom", z: 1, label: "Base de pan tostado", marginBottom: "0px", widthCls: "w-[96%]" });
+      layers.push({ id: "bun-bottom", key: "bun-bottom", z: 1, label: "Base de pan tostado" });
     }
 
     return { totalPrice: price, selectedList: list, visualLayers: layers };
   }, [ingredients, counts, mode, lomoSize, burgerBasePrice, lomoBasePrice, lomoShareExtra]);
 
-  const previewPhoto = useMemo(() => {
-    if (mode === "lomo") {
-      if ((counts["lomo-carne-bife"] || 0) > 0) {
-        return {
-          src: "/static/images/lomo-bife-studio.webp",
-          alt: "Lomo Roti Custom · 400 g de Bife a la plancha",
-          tag: lomoSize === "compartir" ? "400 g de Bife · XL Para compartir" : "400 g de Bife a la plancha",
-        };
-      }
-      return {
-        src: "/static/images/lomo-argentino.webp",
-        alt: "Lomo Roti Custom · Vacío al disco desmenuzado",
-        tag: lomoSize === "compartir" ? "Vacío al disco · XL Para compartir" : "Vacío al disco desmenuzado",
-      };
-    }
-
-    const patties = counts["patty-carne"] || 1;
-    const hasBacon = (counts["add-panceta"] || 0) > 0;
-    const hasEgg = (counts["add-huevo"] || 0) > 0;
-    const cheddarCount = counts["cheese-cheddar"] || 0;
-
-    if (patties >= 3 || cheddarCount >= 3) {
-      return {
-        src: "/static/images/burger-verdadera.webp",
-        alt: "Roti Custom triple / cheddar",
-        tag: `${patties}x Medallón · Triple Cheddar & Grill`,
-      };
-    }
-    if (patties >= 2 || hasBacon) {
-      return {
-        src: "/static/images/burger-copada.webp",
-        alt: "Roti Custom doble con panceta y cheddar",
-        tag: `${patties}x Medallón · Doble Plancha`,
-      };
-    }
-    if (hasEgg || (counts["add-jamon"] || 0) > 0) {
-      return {
-        src: "/static/images/burger-clasica.webp",
-        alt: "Roti Custom clásica completa con huevo y jamón",
-        tag: "Clásica Completa · A la plancha",
-      };
-    }
-    return {
-      src: "/static/images/hero-burger.webp",
-      alt: "Roti Custom artesanal",
-      tag: "Edición Simple · A la plancha",
-    };
-  }, [mode, lomoSize, counts]);
+  const heroImage =
+    mode === "lomo"
+      ? (counts["lomo-carne-bife"] || 0) > 0
+        ? "/static/images/lomo-bife-studio.webp"
+        : "/static/images/lomo-argentino.webp"
+      : (counts["patty-carne"] || 1) >= 2 || (counts["add-panceta"] || 0) > 0
+      ? "/static/images/burger-copada.webp"
+      : "/static/images/hero-burger.webp";
 
   const handleAddCustom = () => {
     const selectedIds = Object.keys(counts).filter((id) => counts[id] > 0);
@@ -494,7 +454,7 @@ export function BurgerCustomizer({
           : `${counts["patty-carne"] || 1} medallón(es) · Con papas fritas`,
       quantity: 1,
       unit_price: totalPrice,
-      image_url: previewPhoto.src,
+      image_url: heroImage,
       ingredient_ids: selectedIds,
       ingredient_counts: counts,
       customizations: selectedList,
@@ -505,304 +465,420 @@ export function BurgerCustomizer({
     setTimeout(() => setJustAdded(false), 1800);
   };
 
-  return html`
-    <section id="personalizador" class="py-8 sm:py-24 bg-roti-espresso border-b border-white/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-10">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-white/10 pb-4 sm:pb-6">
-          <div>
-            <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-amber">
-              03 · Configurador por Capas
+  // Secondary companion stepper for Hamburguesa (when Pan is focused, mirror "¿Cuántos medallones querés?" right below like the visual reference)
+  const pattyIngredient = ingredients.find((i) => i.group_key === "medallon");
+  const secondaryPattyQty = pattyIngredient ? Math.max(1, counts[pattyIngredient.id] || 1) : 1;
+
+  const renderCategoryItems = (cat) => {
+    if (!cat) return null;
+
+    if (cat.key === "medallon" && pattyIngredient) {
+      return html`
+        <div class="bg-roti-void border border-white/10 rounded-xl p-4 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="space-y-2 text-center sm:text-left">
+            <p class="font-display font-bold text-lg sm:text-xl text-white">¿Cuántos medallones querés?</p>
+            <p class="text-xs text-roti-stone">
+              1º medallón incluido en la base · Extra ${formatARS(pattyIngredient.price)} c/u (máx. ${pattyIngredient.max_qty || 4})
             </p>
-            <h2 class="font-display font-extrabold text-2xl sm:text-5xl text-white uppercase mt-0.5 sm:mt-1">
-              Armá tu ${mode === "lomo" ? "Lomo" : "Hamburguesa"}
-            </h2>
-            <p class="text-xs sm:text-sm text-roti-stone mt-1 sm:mt-2 max-w-2xl">
-              Elegí entre Hamburguesa o Lomo artesanal (vacío al disco o 400 g de bife), combiná quesos, salsas de la casa o quitá ingredientes base. Incluye papas fritas.
-            </p>
+            <div class="inline-flex items-center gap-4 pt-2">
+              <button
+                type="button"
+                onClick=${() => setQty(pattyIngredient, -1)}
+                class="w-10 h-10 rounded-full border border-white/25 hover:border-orange-500 text-lg font-bold text-white flex items-center justify-center transition"
+                aria-label="Restar medallón"
+              >
+                -
+              </button>
+              <span class="font-display font-black text-2xl text-white min-w-[24px] text-center">
+                ${secondaryPattyQty}
+              </span>
+              <button
+                type="button"
+                onClick=${() => setQty(pattyIngredient, 1)}
+                class="w-10 h-10 rounded-full border border-white/25 hover:border-orange-500 text-lg font-bold text-orange-400 flex items-center justify-center transition"
+                aria-label="Sumar medallón"
+              >
+                +
+              </button>
+            </div>
           </div>
-          <button
-            onClick=${handleReset}
-            class="self-start md:self-auto inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 border border-white/20 hover:border-roti-amber text-xs font-semibold uppercase tracking-wider text-roti-cream transition rounded-md"
-          >
-            <${Icon} name="refresh" className="w-3.5 h-3.5" />
-            <span>Reiniciar</span>
-          </button>
+          <img
+            src="/static/images/layers/patty.png"
+            alt=${pattyIngredient.name}
+            class="w-36 sm:w-44 h-20 object-contain shrink-0"
+          />
         </div>
+      `;
+    }
 
-        <!-- Mode Selector: Hamburguesa vs Lomo (Compact 2-column even on mobile) -->
-        <div class="grid grid-cols-2 gap-2.5 sm:gap-3 max-w-2xl">
-          <button
-            type="button"
-            onClick=${() => switchMode("burger")}
-            class=${`p-3 sm:p-4 border text-left transition flex flex-col sm:flex-row sm:items-center justify-between gap-1 ${
-              mode === "burger"
-                ? "border-roti-amber bg-roti-amber/10 text-white"
-                : "border-white/15 bg-roti-void/60 text-roti-stone hover:border-white/30"
-            }`}
-          >
-            <div>
-              <p class="font-display font-bold text-base sm:text-lg uppercase text-white">Hamburguesa</p>
-              <p class="hidden sm:block text-xs text-roti-stone">Pan brioche, papa o sésamo · 1 a 4 medallones</p>
-            </div>
-            <span class="font-display font-bold text-sm sm:text-lg text-roti-amber">${formatARS(burgerBasePrice)}</span>
-          </button>
+    return html`
+      <div class="space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
+          ${cat.items.map((ing) => {
+            const qty = counts[ing.id] || 0;
+            const isActive = qty > 0;
+            const isSingle = cat.key === "pan" || cat.key === "lomo_pan" || cat.key === "lomo_carne";
+            const isMulti = !isSingle && ing.max_qty > 1;
 
-          <button
-            type="button"
-            onClick=${() => switchMode("lomo")}
-            class=${`p-3 sm:p-4 border text-left transition flex flex-col sm:flex-row sm:items-center justify-between gap-1 ${
-              mode === "lomo"
-                ? "border-roti-amber bg-roti-amber/10 text-white"
-                : "border-white/15 bg-roti-void/60 text-roti-stone hover:border-white/30"
-            }`}
-          >
-            <div>
-              <p class="font-display font-bold text-base sm:text-lg uppercase text-white">Lomo (Grande)</p>
-              <p class="hidden sm:block text-xs text-roti-stone">Vacío al disco o bife · Individual o para compartir</p>
-            </div>
-            <span class="font-display font-bold text-sm sm:text-lg text-roti-amber">${formatARS(lomoBasePrice)}</span>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-start">
-          <!-- Left Sticky Visual Stage (Live Dynamic Photographic Studio Canvas) -->
-          <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
-            <div class="burger-stage border border-white/10 p-3.5 sm:p-6 space-y-3.5 sm:space-y-5 bg-roti-void">
-              <div class="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] uppercase tracking-widest text-roti-stone">
-                <span>
-                  ${mode === "lomo"
-                    ? lomoSize === "compartir"
-                      ? "Formato Lomo XL · Para compartir"
-                      : "Formato Lomo · Tamaño Grande"
-                    : "Formato Hamburguesa"}
-                </span>
-                <span class="text-roti-amber font-semibold">${visualLayers.length} capas activas</span>
-              </div>
-
-              <div class="py-1 overflow-hidden">
-                <${StudioStackCanvas} layers=${visualLayers} mode=${mode} lomoSize=${lomoSize} />
-              </div>
-
-              <div class="hidden sm:flex flex-wrap gap-1.5">
-                ${visualLayers.map(
-                  (layer) => html`
-                    <span
-                      key=${layer.id}
-                      class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded bg-roti-espresso border border-white/10 text-roti-cream"
-                    >
-                      <span class="w-1.5 h-1.5 rounded-full bg-roti-amber"></span>
-                      <span>${layer.label}</span>
+            if (isSingle) {
+              return html`
+                <button
+                  key=${ing.id}
+                  type="button"
+                  onClick=${() => selectSingleInGroup(cat.key, ing.id)}
+                  class=${`relative rounded-xl border p-3 sm:p-4 text-center transition flex flex-col items-center justify-between gap-2 ${
+                    isActive
+                      ? "border-orange-500 bg-orange-500/10"
+                      : "border-white/10 bg-roti-void hover:border-white/25"
+                  }`}
+                >
+                  ${isActive &&
+                  html`
+                    <span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-orange-500 text-white flex items-center justify-center">
+                      <${Icon} name="check" className="w-3 h-3" />
                     </span>
-                  `
-                )}
-              </div>
-
-              <div class="pt-3 sm:pt-5 border-t border-white/10 space-y-3 sm:space-y-4">
-                <div class="flex items-baseline justify-between gap-3">
-                  <div>
-                    <p class="text-[10px] text-roti-stone uppercase tracking-widest">Total armado</p>
-                    <h3 class="font-display font-bold text-lg sm:text-2xl text-white uppercase">
-                      ${mode === "lomo" ? lomoBaseName : burgerBaseName}
-                    </h3>
+                  `}
+                  <img
+                    src=${`/static/images/layers/${ing.layer_key}.png`}
+                    alt=${ing.name}
+                    class="w-24 sm:w-28 h-14 sm:h-16 object-contain"
+                  />
+                  <div class="space-y-0.5">
+                    <p class="text-xs sm:text-sm font-bold text-white leading-tight">${ing.name}</p>
+                    <p class="text-[11px] font-semibold text-orange-400">
+                      ${ing.price > 0 ? `+${formatARS(ing.price)}` : "Incluido"}
+                    </p>
                   </div>
-                  <p class="font-display font-black text-2xl sm:text-3xl text-roti-amber">${formatARS(totalPrice)}</p>
-                </div>
+                </button>
+              `;
+            }
 
-                <div class="space-y-1">
-                  <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-roti-stone">Composición:</p>
-                  <p class="text-[11px] sm:text-xs text-roti-cream leading-relaxed">
-                    ${selectedList.join(" · ")}
-                    ${removedDefaults.length > 0 && html` <span class="text-orange-300">· Sin ${removedDefaults.join(", Sin ")}</span>`}
+            if (isMulti) {
+              return html`
+                <div
+                  key=${ing.id}
+                  class=${`relative rounded-xl border p-3 sm:p-3.5 text-center transition flex flex-col items-center justify-between gap-2 ${
+                    isActive
+                      ? "border-orange-500 bg-orange-500/10"
+                      : "border-white/10 bg-roti-void"
+                  }`}
+                >
+                  ${isActive &&
+                  html`
+                    <span class="absolute top-2 right-2 min-w-[20px] h-5 px-1 rounded-full bg-orange-500 text-white text-[11px] font-extrabold flex items-center justify-center">
+                      ${qty}
+                    </span>
+                  `}
+                  <img
+                    src=${`/static/images/layers/${ing.layer_key}.png`}
+                    alt=${ing.name}
+                    class="w-20 sm:w-24 h-12 sm:h-14 object-contain"
+                  />
+                  <div class="space-y-0.5">
+                    <p class="text-xs font-bold text-white leading-tight">${ing.name}</p>
+                    <p class="text-[11px] font-semibold text-orange-400">
+                      ${ing.price > 0 ? `+${formatARS(ing.price)} c/u` : "Sin cargo"}
+                    </p>
+                  </div>
+                  <div class="inline-flex items-center border border-white/15 rounded-full bg-roti-espresso">
+                    <button
+                      type="button"
+                      onClick=${() => setQty(ing, -1)}
+                      class="px-2.5 py-0.5 text-xs font-bold text-roti-stone hover:text-white"
+                      aria-label=${`Quitar ${ing.name}`}
+                    >
+                      -
+                    </button>
+                    <span class="px-2 text-xs font-extrabold text-white">${qty}</span>
+                    <button
+                      type="button"
+                      onClick=${() => setQty(ing, 1)}
+                      class="px-2.5 py-0.5 text-xs font-bold text-orange-400 hover:text-orange-300"
+                      aria-label=${`Agregar ${ing.name}`}
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              `;
+            }
+
+            return html`
+              <button
+                key=${ing.id}
+                type="button"
+                onClick=${() => toggleIngredient(ing)}
+                class=${`relative rounded-xl border p-3 sm:p-4 text-center transition flex flex-col items-center justify-between gap-2 ${
+                  isActive
+                    ? "border-orange-500 bg-orange-500/10"
+                    : ing.is_default
+                    ? "border-red-500/40 bg-red-950/20"
+                    : "border-white/10 bg-roti-void hover:border-white/25"
+                }`}
+              >
+                ${isActive &&
+                html`
+                  <span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-orange-500 text-white flex items-center justify-center">
+                    <${Icon} name="check" className="w-3 h-3" />
+                  </span>
+                `}
+                <img
+                  src=${`/static/images/layers/${ing.layer_key}.png`}
+                  alt=${ing.name}
+                  class="w-20 sm:w-24 h-12 sm:h-14 object-contain"
+                />
+                <div class="space-y-0.5">
+                  <p class="text-xs font-bold text-white leading-tight">${ing.name}</p>
+                  <p class=${`text-[11px] font-semibold ${!isActive && ing.is_default ? "text-red-300" : "text-orange-400"}`}>
+                    ${!isActive && ing.is_default
+                      ? "Quitado (tocar para sumar)"
+                      : ing.price > 0
+                      ? `+${formatARS(ing.price)}`
+                      : "Incluido"}
                   </p>
                 </div>
+              </button>
+            `;
+          })}
+        </div>
 
-                <div class="flex gap-2 pt-1">
-                  <button
-                    onClick=${handleAddCustom}
-                    class=${`flex-1 py-2.5 sm:py-3.5 px-4 sm:px-5 rounded-md font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 ${
-                      justAdded
-                        ? "bg-roti-green text-white"
-                        : "bg-roti-amber hover:bg-amber-400 text-roti-void"
-                    }`}
-                  >
-                    ${justAdded
-                      ? html`<${Icon} name="check" className="w-4 h-4" /><span>Agregado al carrito</span>`
-                      : html`<span>Agregar al carrito · ${formatARS(totalPrice)}</span>`}
-                  </button>
-                  <button
-                    onClick=${handleReset}
-                    class="py-2.5 sm:py-3.5 px-3 sm:px-4 rounded-md border border-white/15 hover:border-white/35 text-xs font-semibold text-roti-stone hover:text-white transition"
-                  >
-                    Reiniciar
-                  </button>
-                </div>
-              </div>
+        ${cat.key === "lomo_carne" &&
+        html`
+          <div class="pt-2 space-y-2.5">
+            <h4 class="font-display font-bold text-base sm:text-lg text-white">Tamaño del Lomo</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick=${() => setLomoSize("individual")}
+                class=${`p-3.5 rounded-xl border text-left transition flex items-center justify-between ${
+                  lomoSize === "individual"
+                    ? "border-orange-500 bg-orange-500/10 text-white"
+                    : "border-white/10 bg-roti-void text-roti-stone"
+                }`}
+              >
+                <span class="text-xs sm:text-sm font-bold text-white">Individual</span>
+                <span class="text-xs font-bold text-orange-400">Base ${formatARS(lomoBasePrice)}</span>
+              </button>
+              <button
+                type="button"
+                onClick=${() => setLomoSize("compartir")}
+                class=${`p-3.5 rounded-xl border text-left transition flex items-center justify-between ${
+                  lomoSize === "compartir"
+                    ? "border-orange-500 bg-orange-500/10 text-white"
+                    : "border-white/10 bg-roti-void text-roti-stone"
+                }`}
+              >
+                <span class="text-xs sm:text-sm font-bold text-white">Para compartir (2/3 personas)</span>
+                <span class="text-xs font-bold text-orange-400">+${formatARS(lomoShareExtra)}</span>
+              </button>
             </div>
           </div>
+        `}
+      </div>
+    `;
+  };
 
-          <!-- Right Controls -->
-          <div class="lg:col-span-7 divide-y divide-white/10">
-            ${mode === "lomo" &&
-            html`
-              <div class="pb-6 space-y-4">
-                <div class="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 class="font-display font-bold text-lg sm:text-xl text-white uppercase">Tamaño del Lomo</h3>
-                  <span class="text-xs text-roti-stone">Todos incluyen papas fritas</span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick=${() => setLomoSize("individual")}
-                    class=${`p-3.5 rounded-md border text-left transition flex items-center justify-between ${
-                      lomoSize === "individual"
-                        ? "border-roti-amber bg-roti-amber/10 text-white"
-                        : "border-white/10 bg-roti-void/70 text-roti-stone"
-                    }`}
-                  >
-                    <span class="text-sm font-semibold">Individual</span>
-                    <span class="text-xs font-bold text-roti-amber">Base ${formatARS(lomoBasePrice)}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick=${() => setLomoSize("compartir")}
-                    class=${`p-3.5 rounded-md border text-left transition flex items-center justify-between ${
-                      lomoSize === "compartir"
-                        ? "border-roti-amber bg-roti-amber/10 text-white"
-                        : "border-white/10 bg-roti-void/70 text-roti-stone"
-                    }`}
-                  >
-                    <span class="text-sm font-semibold">Para compartir (2/3 personas)</span>
-                    <span class="text-xs font-bold text-roti-amber">+${formatARS(lomoShareExtra)}</span>
-                  </button>
-                </div>
+  return html`
+    <section id="personalizador" class="py-8 sm:py-20 bg-roti-void border-b border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+        <!-- Top Bar: Back to Menu + Independent Configurator Switcher -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <a
+            href="#menu"
+            class="inline-flex items-center gap-1.5 text-xs font-semibold text-roti-stone hover:text-white transition"
+          >
+            <span>← Volver al menú</span>
+          </a>
+
+          <div class="inline-flex rounded-full bg-roti-espresso border border-white/15 p-1 gap-1">
+            <button
+              type="button"
+              onClick=${() => switchMode("burger")}
+              class=${`px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider transition ${
+                mode === "burger"
+                  ? "bg-orange-500 text-white"
+                  : "text-roti-stone hover:text-white"
+              }`}
+            >
+              Armá tu Hamburguesa
+            </button>
+            <button
+              type="button"
+              onClick=${() => switchMode("lomo")}
+              class=${`px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider transition ${
+                mode === "lomo"
+                  ? "bg-orange-500 text-white"
+                  : "text-roti-stone hover:text-white"
+              }`}
+            >
+              Armá tu Lomo
+            </button>
+          </div>
+        </div>
+
+        <!-- Reference-Style Split Header Hero -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center border-b border-white/10 pb-6">
+          <div class="md:col-span-6 space-y-2">
+            <p class="font-display font-black text-2xl sm:text-3xl text-white uppercase tracking-tight leading-none">
+              ${mode === "lomo" ? "ARMÁ TU PROPIO" : "ARMÁ TU PROPIA"}
+            </p>
+            <h2 class="font-display font-black text-4xl sm:text-6xl text-orange-500 uppercase leading-[0.95] tracking-tight">
+              ${mode === "lomo" ? "LOMO" : "HAMBURGUESA"}
+            </h2>
+            <p class="text-xs sm:text-sm text-roti-stone max-w-md pt-1">
+              ${mode === "lomo"
+                ? "Elegí tus ingredientes y disfrutá un lomo a tu gusto. Incluye papas fritas."
+                : "Elegí tus ingredientes y creá la combinación perfecta. Incluye papas fritas."}
+            </p>
+          </div>
+
+          <div class="md:col-span-6 relative h-40 sm:h-56 overflow-hidden rounded-xl bg-roti-void">
+            <img
+              key=${heroImage}
+              src=${heroImage}
+              alt=${mode === "lomo" ? "Lomo artesanal Roti Bombal" : "Hamburguesa artesanal Roti Bombal"}
+              class="w-full h-full object-cover object-center transition duration-500"
+            />
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-roti-void via-transparent to-roti-void/40"></div>
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-roti-void via-transparent to-transparent"></div>
+          </div>
+        </div>
+
+        <!-- Main Interactive Workspace: Left Category Rail + Right Options Stage -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+          <!-- Left Sidebar (Horizontal compact strip on mobile, Vertical rail on desktop) -->
+          <div class="lg:col-span-4 flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible no-scrollbar pb-1 lg:pb-0">
+            ${sidebarCategories.map((cat) => {
+              const active = cat.key === activeCategory?.key;
+              return html`
+                <button
+                  key=${cat.key}
+                  type="button"
+                  onClick=${() => setActiveCategoryKey(cat.key)}
+                  class=${`shrink-0 lg:w-full flex items-center justify-between gap-3 px-3.5 py-2.5 sm:py-3 rounded-xl border text-left transition ${
+                    active
+                      ? "bg-orange-500/15 border-orange-500 text-white"
+                      : "bg-roti-espresso border-white/10 text-roti-stone hover:border-white/25 hover:text-white"
+                  }`}
+                >
+                  <div class="flex items-center gap-3 min-w-0">
+                    <img
+                      src=${`/static/images/layers/${cat.icon}.png`}
+                      alt=""
+                      class="w-8 h-7 sm:w-10 sm:h-8 object-contain shrink-0"
+                    />
+                    <span class="font-bold text-xs sm:text-sm whitespace-nowrap">${cat.label}</span>
+                  </div>
+                  <span class=${`hidden lg:inline text-xs font-bold ${active ? "text-orange-400" : "text-roti-stone/50"}`}>
+                    ›
+                  </span>
+                </button>
+              `;
+            })}
+          </div>
+
+          <!-- Right Active Option Panel -->
+          <div class="lg:col-span-8 space-y-4">
+            <div class="bg-roti-espresso border border-white/10 rounded-xl p-4 sm:p-6 space-y-4">
+              <div class="flex items-baseline justify-between gap-2">
+                <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white">
+                  ${activeCategory?.prompt || ""}
+                </h3>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-orange-400">
+                  ${activeCategory?.label}
+                </span>
               </div>
-            `}
 
-            ${grouped.map(
-              (group) => html`
-                <div key=${group.key} class="py-4 sm:py-6 first:pt-0 space-y-2.5 sm:space-y-4">
-                  <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 class="font-display font-bold text-base sm:text-xl text-white uppercase">${group.title}</h3>
-                    <span class="text-[11px] sm:text-xs text-roti-stone">${group.hint}</span>
-                  </div>
+              ${renderCategoryItems(activeCategory)}
+            </div>
 
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
-                    ${group.items.map((ing) => {
-                      const qty = counts[ing.id] || 0;
-                      const isActive = qty > 0;
+            <!-- Quick Companion Patty Counter below Pan (Matches Burger Reference Mockup) -->
+            ${mode === "burger" &&
+            activeCategory?.key === "pan" &&
+            pattyIngredient &&
+            html`${renderCategoryItems({ key: "medallon" })}`}
 
-                      if (group.key === "pan" || group.key === "lomo_carne") {
-                        return html`
-                          <button
-                            key=${ing.id}
-                            onClick=${() => selectSingleInGroup(group.key, ing.id)}
-                            class=${`p-3.5 rounded-md border text-left transition flex items-center justify-between gap-2 ${
-                              isActive
-                                ? "border-roti-amber bg-roti-amber/10 text-white"
-                                : "border-white/10 bg-roti-void/70 text-roti-stone hover:border-white/25"
-                            }`}
-                          >
-                            <div class="flex items-center gap-2.5 min-w-0">
-                              <span class=${`w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? "bg-roti-amber" : "bg-white/20"}`}></span>
-                              <span class="text-sm font-semibold truncate">${ing.name}</span>
-                            </div>
-                            <span class="text-xs font-bold text-roti-amber shrink-0">
-                              ${ing.price > 0 ? `+${formatARS(ing.price)}` : "Incluido"}
-                            </span>
-                          </button>
-                        `;
-                      }
-
-                      if (ing.max_qty > 1) {
-                        return html`
-                          <div
-                            key=${ing.id}
-                            class=${`p-3.5 rounded-md border transition flex items-center justify-between gap-2 ${
-                              isActive
-                                ? "border-roti-amber bg-roti-amber/10 text-white"
-                                : "border-white/10 bg-roti-void/70 text-roti-stone"
-                            }`}
-                          >
-                            <div class="flex items-center gap-2.5 min-w-0">
-                              <span class=${`w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? "bg-roti-amber" : "bg-white/20"}`}></span>
-                              <div class="min-w-0">
-                                <p class="text-sm font-semibold truncate">${ing.name}</p>
-                                <p class="text-[11px] text-roti-amber">
-                                  ${ing.group_key === "medallon"
-                                    ? `1º incluido · Extra +${formatARS(ing.price)}`
-                                    : ing.price > 0
-                                    ? `+${formatARS(ing.price)} c/u`
-                                    : "Sin cargo"}
-                                </p>
-                              </div>
-                            </div>
-                            <div class="inline-flex items-center border border-white/15 rounded-md bg-roti-void shrink-0">
-                              <button
-                                onClick=${() => setQty(ing, -1)}
-                                class="px-2.5 py-1 text-sm font-bold text-roti-stone hover:text-white"
-                                aria-label="Restar"
-                              >
-                                -
-                              </button>
-                              <span class="px-2 text-xs font-extrabold text-white">${qty}</span>
-                              <button
-                                onClick=${() => setQty(ing, 1)}
-                                class="px-2.5 py-1 text-sm font-bold text-roti-amber hover:text-amber-300"
-                                aria-label="Sumar"
-                              >
-                                +
-                              </button>
-                            </div>
-                          </div>
-                        `;
-                      }
-
-                      return html`
-                        <button
-                          key=${ing.id}
-                          onClick=${() => toggleIngredient(ing)}
-                          class=${`p-3.5 rounded-md border text-left transition flex items-center justify-between gap-2 ${
-                            isActive
-                              ? "border-roti-green bg-roti-green/10 text-white"
-                              : ing.is_default
-                              ? "border-roti-ember/40 bg-roti-ember/10 text-orange-200"
-                              : "border-white/10 bg-roti-void/70 text-roti-stone hover:border-white/25"
-                          }`}
-                        >
-                          <div class="flex items-center gap-2.5 min-w-0">
-                            <span class=${`w-2.5 h-2.5 rounded-full shrink-0 ${isActive ? "bg-emerald-400" : ing.is_default ? "bg-roti-ember" : "bg-white/20"}`}></span>
-                            <div class="min-w-0">
-                              <p class="text-sm font-semibold truncate">${ing.name}</p>
-                              ${ing.is_default && !isActive && html`<p class="text-[10px] text-orange-300">Quitado (tocar para incluir)</p>`}
-                            </div>
-                          </div>
-                          <div class="text-right shrink-0">
-                            <span class="text-xs font-bold text-roti-amber block">
-                              ${ing.price > 0 ? `+${formatARS(ing.price)}` : "Incluido"}
-                            </span>
-                            <span class=${`text-[10px] font-semibold uppercase ${isActive ? "text-emerald-300" : "text-roti-stone"}`}>
-                              ${isActive ? "Incluido" : "+ Sumar"}
-                            </span>
-                          </div>
-                        </button>
-                      `;
-                    })}
-                  </div>
-                </div>
-              `
-            )}
-
-            <div class="pt-6 space-y-2">
-              <label class="block text-[11px] font-bold uppercase tracking-widest text-roti-stone">
-                Indicaciones especiales para la cocina
-              </label>
+            <!-- Kitchen Notes -->
+            <div class="bg-roti-espresso border border-white/10 rounded-xl p-3.5 sm:p-4">
               <input
                 type="text"
                 value=${notes}
                 onInput=${(e) => setNotes(e.target.value)}
-                placeholder="Ej: Pan bien dorado, salsas aparte, papas bien crocantes..."
-                class="w-full rounded-md bg-roti-void border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder-roti-stone/50 focus:outline-none focus:border-roti-amber"
+                placeholder="Indicaciones especiales para la cocina (ej: pan bien dorado, salsas aparte)..."
+                class="w-full bg-roti-void border border-white/15 rounded-lg px-3.5 py-2 text-xs sm:text-sm text-white placeholder-roti-stone/50 focus:outline-none focus:border-orange-500"
               />
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Summary Bar (Matches Reference Mockup + Visible on Mobile!) -->
+        <div class="sticky bottom-14 md:static z-20 bg-roti-espresso/95 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-6 shadow-2xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-center">
+            <!-- Visual Preview -->
+            <div class="hidden sm:block lg:col-span-3">
+              <${StudioStackCanvas} layers=${visualLayers} mode=${mode} lomoSize=${lomoSize} />
+            </div>
+
+            <!-- Preparation Summary -->
+            <div class="lg:col-span-5 space-y-2">
+              <div class="flex items-center justify-between lg:justify-start gap-3">
+                <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white">
+                  ${mode === "lomo" ? "Tu lomo" : "Tu hamburguesa"}
+                </h3>
+                <span class="sm:hidden font-display font-black text-2xl text-orange-400">
+                  ${formatARS(totalPrice)}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] sm:text-xs text-roti-cream max-h-20 sm:max-h-none overflow-y-auto">
+                ${selectedList.slice(0, 8).map(
+                  (item, idx) => html`
+                    <div key=${idx} class="flex items-center gap-1.5 truncate">
+                      <span class="text-orange-500 font-bold shrink-0">✓</span>
+                      <span class="truncate">${item}</span>
+                    </div>
+                  `
+                )}
+              </div>
+              ${removedDefaults.length > 0 &&
+              html`
+                <p class="text-[11px] text-orange-300">
+                  Sin: ${removedDefaults.join(", ")}
+                </p>
+              `}
+            </div>
+
+            <!-- Total + Reset + Add to Cart -->
+            <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-between gap-3">
+              <div class="hidden sm:block text-right">
+                <p class="text-xs text-roti-stone uppercase tracking-wider">Total:</p>
+                <p class="font-display font-black text-3xl sm:text-4xl text-white leading-none">
+                  ${formatARS(totalPrice)}
+                </p>
+              </div>
+
+              <div class="flex items-center gap-2.5 w-full lg:w-auto">
+                <button
+                  type="button"
+                  onClick=${handleReset}
+                  class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-full border border-white/20 hover:border-white/40 text-xs font-bold text-roti-cream transition"
+                >
+                  <${Icon} name="refresh" className="w-3.5 h-3.5" />
+                  <span>Reiniciar</span>
+                </button>
+                <button
+                  type="button"
+                  onClick=${handleAddCustom}
+                  class=${`flex-1 lg:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-3 rounded-full font-extrabold text-xs sm:text-sm transition ${
+                    justAdded
+                      ? "bg-roti-green text-white"
+                      : "bg-orange-500 hover:bg-orange-400 text-white"
+                  }`}
+                >
+                  <${Icon} name=${justAdded ? "check" : "bag"} className="w-4 h-4" />
+                  <span>${justAdded ? "Agregado" : "Agregar al carrito"}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

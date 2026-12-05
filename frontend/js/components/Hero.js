@@ -6,28 +6,28 @@ const { useState } = window.React;
 const SHOWCASE_ITEMS = [
   {
     key: "lomos",
-    tab: "01 Lomos al disco",
+    tab: "Lomos al disco",
     caption: "Lomo Copado · Vacío al disco desmenuzado con papas fritas",
     price: 18000,
     image: "/static/images/lomo-argentino.webp",
   },
   {
     key: "burgers",
-    tab: "02 Hamburguesas",
+    tab: "Hamburguesas",
     caption: "Copada · Doble medallón, panceta, doble cheddar y huevo con papas",
     price: 13000,
     image: "/static/images/hero-burger.webp",
   },
   {
     key: "milanesas",
-    tab: "03 Milanesas & Chorilomo",
+    tab: "Milanesas & Chorilomo",
     caption: "Sándwich de Milanesa completo y Chorilomo gratinado",
     price: 14000,
     image: "/static/images/milanesa-sandwich.webp",
   },
   {
     key: "papas",
-    tab: "04 Pizzas, Empanadas & Papas",
+    tab: "Pizzas, Empanadas & Papas",
     caption: "Pizzas artesanales, empanadas al horno y papas con cheddar y panceta",
     price: 8000,
     image: "/static/images/pizzas.webp",

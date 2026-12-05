@@ -16,7 +16,7 @@ export function BrandAndLocation({ business }) {
             <div class="space-y-5">
               <div>
                 <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-amber">
-                  05 · Ubicación y Contacto
+                  Ubicación y Contacto
                 </p>
                 <h3 class="font-display font-extrabold text-3xl text-white uppercase mt-1">
                   San Rafael, Mendoza

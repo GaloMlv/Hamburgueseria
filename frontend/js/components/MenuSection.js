@@ -1,7 +1,7 @@
 import { Icon } from "../icons.js";
 import { formatARS, html } from "../utils.js";
 
-const { useMemo, useState } = window.React;
+const { useEffect, useMemo, useState } = window.React;
 
 function ProductModal({ product, onClose, onAdd, onOpenCustomizer }) {
   const variants = product.variants || [];
@@ -177,19 +177,20 @@ function ProductModal({ product, onClose, onAdd, onOpenCustomizer }) {
 }
 
 export function MenuSection({ categories, products, onAddToCart, onOpenCustomizerWithBurger }) {
-  const [selectedCat, setSelectedCat] = useState("all");
+  const [selectedCat, setSelectedCat] = useState(() => categories?.[0]?.id || "");
   const [search, setSearch] = useState("");
   const [modalProduct, setModalProduct] = useState(null);
 
-  const featuredProducts = useMemo(
-    () => products.filter((p) => p.featured && p.available),
-    [products]
-  );
+  useEffect(() => {
+    if (categories?.length && !categories.some((c) => c.id === selectedCat)) {
+      setSelectedCat(categories[0].id);
+    }
+  }, [categories, selectedCat]);
 
   const filteredCategories = useMemo(() => {
     const q = search.trim().toLowerCase();
     return categories
-      .filter((c) => selectedCat === "all" || c.id === selectedCat)
+      .filter((c) => Boolean(q) || c.id === selectedCat)
       .map((cat) => {
         const items = products.filter((p) => {
           if (p.category_id !== cat.id) return false;
@@ -207,78 +208,13 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
 
   return html`
     <section id="menu" class="py-8 sm:py-24 bg-roti-void border-b border-white/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-14">
-        <!-- Editorial Highlight Strip -->
-        ${featuredProducts.length > 0 &&
-        html`
-          <div class="space-y-4 sm:space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-3 border-b border-white/10 pb-3 sm:pb-4">
-              <div>
-                <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-amber">
-                  01 · Protagonistas de la carta
-                </p>
-                <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-white uppercase mt-0.5 sm:mt-1">
-                  Los más pedidos de Roti Bombal
-                </h2>
-              </div>
-              <a href="#personalizador" class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-roti-stone hover:text-roti-amber transition">
-                <span>Armar burger o lomo a medida</span>
-                <${Icon} name="arrow-right" className="w-3.5 h-3.5" />
-              </a>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/10">
-              ${[
-                featuredProducts.find((p) => p.id === "772492bf") || featuredProducts[0],
-                featuredProducts.find((p) => p.id === "ae1debc6") || featuredProducts[1],
-                featuredProducts.find((p) => p.id === "papas-cheddar") || featuredProducts[2],
-              ]
-                .filter(Boolean)
-                .map((p) => {
-                  const displayPrice = p.variants?.length ? p.variants[0].price : p.price;
-                  return html`
-                    <article key=${p.id} class="py-3.5 md:py-0 md:px-6 first:md:pl-0 last:md:pr-0 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3.5 md:gap-4 group">
-                      <div class="relative w-20 h-20 sm:w-24 sm:h-24 md:w-full md:h-52 shrink-0 overflow-hidden bg-roti-espresso rounded md:rounded-none">
-                        <img
-                          src=${p.image_url || "/static/images/lomo-argentino.webp"}
-                          alt=${p.title}
-                          class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500"
-                        />
-                      </div>
-
-                      <div class="flex-1 min-w-0 flex flex-col justify-between gap-2 md:gap-3">
-                        <div class="space-y-1">
-                          <div class="flex items-baseline justify-between gap-2">
-                            <h3 class="font-display font-bold text-base sm:text-xl text-white uppercase truncate">${p.title}</h3>
-                            <span class="font-display font-bold text-sm sm:text-lg text-roti-amber shrink-0">
-                              ${p.variants?.length ? `Desde ${formatARS(displayPrice)}` : formatARS(displayPrice)}
-                            </span>
-                          </div>
-                          <p class="text-[11px] sm:text-xs text-roti-stone leading-snug sm:leading-relaxed line-clamp-1 sm:line-clamp-2">${p.description}</p>
-                        </div>
-
-                        <div>
-                          <button
-                            onClick=${() => setModalProduct(p)}
-                            class="px-4 sm:px-5 py-1.5 sm:py-2 rounded-full bg-roti-amber hover:bg-amber-400 text-roti-void font-extrabold text-[11px] sm:text-xs transition"
-                          >
-                            ${p.variants?.length ? `Elegir · Desde ${formatARS(displayPrice)}` : `Elegir · ${formatARS(displayPrice)}`}
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-                  `;
-                })}
-            </div>
-          </div>
-        `}
-
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-10">
         <!-- Cardless Editorial Full Menu -->
         <div class="space-y-5 sm:space-y-8">
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-greenGlow">
-                02 · Carta Oficial Completa
+                Carta Oficial Completa
               </p>
               <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-white uppercase mt-1">
                 Menú Roti Bombal
@@ -299,25 +235,18 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
             </div>
           </div>
 
-          <!-- Horizontal Typography Category Bar -->
+          <!-- Horizontal Typography Category Bar (no "Todas") -->
           <div class="flex items-center md:flex-wrap gap-x-6 gap-y-2.5 overflow-x-auto md:overflow-visible no-scrollbar border-b border-white/15 pb-3">
-            <button
-              onClick=${() => setSelectedCat("all")}
-              class=${`shrink-0 text-sm sm:text-base pb-1 border-b-2 transition ${
-                selectedCat === "all"
-                  ? "font-display font-extrabold text-white border-roti-amber"
-                  : "font-medium text-roti-stone border-transparent hover:text-white"
-              }`}
-            >
-              Todas
-            </button>
             ${categories.map(
               (cat) => html`
                 <button
                   key=${cat.id}
-                  onClick=${() => setSelectedCat(cat.id)}
+                  onClick=${() => {
+                    setSelectedCat(cat.id);
+                    if (search) setSearch("");
+                  }}
                   class=${`shrink-0 text-sm sm:text-base pb-1 border-b-2 transition ${
-                    selectedCat === cat.id
+                    !search.trim() && selectedCat === cat.id
                       ? "font-display font-extrabold text-white border-roti-amber"
                       : "font-medium text-roti-stone border-transparent hover:text-white"
                   }`}
@@ -337,7 +266,7 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
                 <button
                   onClick=${() => {
                     setSearch("");
-                    setSelectedCat("all");
+                    setSelectedCat(categories[0]?.id || "");
                   }}
                   class="mt-3 text-xs font-bold uppercase tracking-wider text-roti-amber hover:underline"
                 >
