@@ -1,7 +1,134 @@
 import { Icon } from "../icons.js";
 import { formatARS, html } from "../utils.js";
 
-const { useEffect, useMemo, useState } = window.React;
+const { useEffect, useMemo, useRef, useState } = window.React;
+
+const IMAGE_CACHE = new Map();
+
+function loadLayerImage(key) {
+  const src = `/static/images/layers/${key}.png`;
+  if (IMAGE_CACHE.has(src)) return IMAGE_CACHE.get(src);
+  const promise = new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+  IMAGE_CACHE.set(src, promise);
+  return promise;
+}
+
+function getLayerGeometry(key) {
+  if (key === "bun-bottom") return { wRatio: 0.96, stepRatio: 0.70 };
+  if (key === "lomo-bun-bottom") return { wRatio: 0.98, stepRatio: 0.68 };
+  if (key === "patty" || key === "lomo-vacio") return { wRatio: 0.98, stepRatio: 0.62 };
+  if (key === "lomo-bife") return { wRatio: 0.98, stepRatio: 0.60 };
+  if (key.includes("cheddar") || key.includes("cheese")) return { wRatio: 1.00, stepRatio: 0.34 };
+  if (key === "ham") return { wRatio: 0.92, stepRatio: 0.56 };
+  if (key === "bacon" || key === "adicional-generic") return { wRatio: 0.95, stepRatio: 0.52 };
+  if (key === "egg") return { wRatio: 0.86, stepRatio: 0.56 };
+  if (key === "lettuce") return { wRatio: 1.01, stepRatio: 0.46 };
+  if (key === "pickles") return { wRatio: 0.80, stepRatio: 0.50 };
+  if (key === "tomato") return { wRatio: 0.92, stepRatio: 0.46 };
+  if (key.includes("onion")) return { wRatio: 0.86, stepRatio: 0.44 };
+  if (key.includes("sauce")) return { wRatio: 0.66, stepRatio: 0.50 };
+  if (key === "lomo-bun-top" || key.includes("bun")) return { wRatio: 1.00, stepRatio: 0.92 };
+  return { wRatio: 0.92, stepRatio: 0.52 };
+}
+
+function StudioStackCanvas({ layers, mode, lomoSize }) {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const drawAll = async () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ordered = [...layers].reverse(); // bottom bun first -> top bun last
+      const imgs = await Promise.all(ordered.map((l) => loadLayerImage(l.key)));
+      if (cancelled || !canvasRef.current) return;
+
+      const W = 520;
+      const baseW = mode === "lomo" ? (lomoSize === "compartir" ? 415 : 375) : 290;
+
+      // Measure full stacked height first so we center & auto-fit cleanly even for 4 patties!
+      const items = [];
+      let totalStackH = 0;
+      ordered.forEach((layer, idx) => {
+        const img = imgs[idx];
+        if (!img || !img.naturalWidth) return;
+        const geo = getLayerGeometry(layer.key);
+        const tw = Math.round(baseW * geo.wRatio);
+        const th = Math.max(10, Math.round(img.naturalHeight * (tw / img.naturalWidth)));
+        const step = Math.round(th * geo.stepRatio);
+        items.push({ img, tw, th, step, key: layer.key });
+        totalStackH += idx === ordered.length - 1 ? th : step;
+      });
+
+      const padY = 26;
+      const maxCanvasH = 380;
+      const fitScale = totalStackH > maxCanvasH - padY * 2 ? (maxCanvasH - padY * 2) / totalStackH : 1.0;
+      const H = Math.max(255, Math.min(395, Math.round(totalStackH * fitScale + padY * 2)));
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      canvas.style.aspectRatio = `${W} / ${H}`;
+
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+
+      // Subtle warm grill spotlight backdrop
+      const glow = ctx.createRadialGradient(W / 2, H * 0.55, 20, W / 2, H * 0.55, W * 0.48);
+      glow.addColorStop(0, "rgba(245, 166, 35, 0.14)");
+      glow.addColorStop(1, "rgba(17, 17, 17, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      // Soft contact shadow directly under base bun
+      const groundY = H - padY;
+      ctx.save();
+      const groundGrad = ctx.createRadialGradient(W / 2, groundY, 10, W / 2, groundY, baseW * 0.58 * fitScale);
+      groundGrad.addColorStop(0, "rgba(0,0,0,0.82)");
+      groundGrad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = groundGrad;
+      ctx.beginPath();
+      ctx.ellipse(W / 2, groundY - 2, baseW * 0.56 * fitScale, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      let curBottomY = groundY - 4;
+      for (const it of items) {
+        const dw = Math.round(it.tw * fitScale);
+        const dh = Math.round(it.th * fitScale);
+        const dx = Math.round((W - dw) / 2);
+        const dy = Math.round(curBottomY - dh);
+
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
+        ctx.shadowBlur = 13;
+        ctx.shadowOffsetY = 5;
+        ctx.drawImage(it.img, dx, dy, dw, dh);
+        ctx.restore();
+
+        curBottomY -= Math.round(it.step * fitScale);
+      }
+    };
+    drawAll();
+    return () => {
+      cancelled = true;
+    };
+  }, [layers, mode, lomoSize]);
+
+  return html`
+    <canvas
+      ref=${canvasRef}
+      aria-label=${mode === "lomo" ? "Vista previa dinámica de Lomo Roti Custom" : "Vista previa dinámica de Roti Custom"}
+      class="w-full h-auto max-h-[215px] sm:max-h-[360px] object-contain block mx-auto"
+    ></canvas>
+  `;
+}
 
 export function BurgerCustomizer({
   ingredients,
@@ -379,104 +506,84 @@ export function BurgerCustomizer({
   };
 
   return html`
-    <section id="personalizador" class="py-16 sm:py-24 bg-roti-espresso border-b border-white/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
+    <section id="personalizador" class="py-8 sm:py-24 bg-roti-espresso border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-white/10 pb-4 sm:pb-6">
           <div>
-            <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-amber">
+            <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-amber">
               03 · Configurador por Capas
             </p>
-            <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-white uppercase mt-1">
+            <h2 class="font-display font-extrabold text-2xl sm:text-5xl text-white uppercase mt-0.5 sm:mt-1">
               Armá tu ${mode === "lomo" ? "Lomo" : "Hamburguesa"}
             </h2>
-            <p class="text-sm text-roti-stone mt-2 max-w-2xl">
+            <p class="text-xs sm:text-sm text-roti-stone mt-1 sm:mt-2 max-w-2xl">
               Elegí entre Hamburguesa o Lomo artesanal (vacío al disco o 400 g de bife), combiná quesos, salsas de la casa o quitá ingredientes base. Incluye papas fritas.
             </p>
           </div>
           <button
             onClick=${handleReset}
-            class="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2 border border-white/20 hover:border-roti-amber text-xs font-semibold uppercase tracking-wider text-roti-cream transition rounded-md"
+            class="self-start md:self-auto inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 border border-white/20 hover:border-roti-amber text-xs font-semibold uppercase tracking-wider text-roti-cream transition rounded-md"
           >
             <${Icon} name="refresh" className="w-3.5 h-3.5" />
             <span>Reiniciar</span>
           </button>
         </div>
 
-        <!-- Mode Selector: Hamburguesa vs Lomo -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl">
+        <!-- Mode Selector: Hamburguesa vs Lomo (Compact 2-column even on mobile) -->
+        <div class="grid grid-cols-2 gap-2.5 sm:gap-3 max-w-2xl">
           <button
             type="button"
             onClick=${() => switchMode("burger")}
-            class=${`p-4 border text-left transition flex items-center justify-between ${
+            class=${`p-3 sm:p-4 border text-left transition flex flex-col sm:flex-row sm:items-center justify-between gap-1 ${
               mode === "burger"
                 ? "border-roti-amber bg-roti-amber/10 text-white"
                 : "border-white/15 bg-roti-void/60 text-roti-stone hover:border-white/30"
             }`}
           >
             <div>
-              <p class="font-display font-bold text-lg uppercase text-white">Hamburguesa</p>
-              <p class="text-xs text-roti-stone">Pan brioche, papa o sésamo · 1 a 4 medallones</p>
+              <p class="font-display font-bold text-base sm:text-lg uppercase text-white">Hamburguesa</p>
+              <p class="hidden sm:block text-xs text-roti-stone">Pan brioche, papa o sésamo · 1 a 4 medallones</p>
             </div>
-            <span class="font-display font-bold text-lg text-roti-amber">${formatARS(burgerBasePrice)}</span>
+            <span class="font-display font-bold text-sm sm:text-lg text-roti-amber">${formatARS(burgerBasePrice)}</span>
           </button>
 
           <button
             type="button"
             onClick=${() => switchMode("lomo")}
-            class=${`p-4 border text-left transition flex items-center justify-between ${
+            class=${`p-3 sm:p-4 border text-left transition flex flex-col sm:flex-row sm:items-center justify-between gap-1 ${
               mode === "lomo"
                 ? "border-roti-amber bg-roti-amber/10 text-white"
                 : "border-white/15 bg-roti-void/60 text-roti-stone hover:border-white/30"
             }`}
           >
             <div>
-              <p class="font-display font-bold text-lg uppercase text-white">Lomo (Tamaño grande)</p>
-              <p class="text-xs text-roti-stone">Vacío al disco o bife · Individual o para compartir</p>
+              <p class="font-display font-bold text-base sm:text-lg uppercase text-white">Lomo (Grande)</p>
+              <p class="hidden sm:block text-xs text-roti-stone">Vacío al disco o bife · Individual o para compartir</p>
             </div>
-            <span class="font-display font-bold text-lg text-roti-amber">${formatARS(lomoBasePrice)}</span>
+            <span class="font-display font-bold text-sm sm:text-lg text-roti-amber">${formatARS(lomoBasePrice)}</span>
           </button>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <!-- Left Sticky Visual Stage (Real Dark-Studio Photography + Live Layer Stack Summary) -->
-          <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
-            <div class="burger-stage border border-white/10 p-5 sm:p-6 space-y-5 bg-roti-void">
-              <div class="flex items-center justify-between gap-2 text-[11px] uppercase tracking-widest text-roti-stone">
-                <span>${mode === "lomo" ? "Formato Lomo · Tamaño Grande" : "Formato Hamburguesa"}</span>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 items-start">
+          <!-- Left Sticky Visual Stage (Live Dynamic Photographic Studio Canvas) -->
+          <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+            <div class="burger-stage border border-white/10 p-3.5 sm:p-6 space-y-3.5 sm:space-y-5 bg-roti-void">
+              <div class="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] uppercase tracking-widest text-roti-stone">
+                <span>
+                  ${mode === "lomo"
+                    ? lomoSize === "compartir"
+                      ? "Formato Lomo XL · Para compartir"
+                      : "Formato Lomo · Tamaño Grande"
+                    : "Formato Hamburguesa"}
+                </span>
                 <span class="text-roti-amber font-semibold">${visualLayers.length} capas activas</span>
               </div>
 
-              <!-- Real Full Studio Dish Photo (Expands noticeably wider/larger for Lomo & Compartir) -->
-              <div class="flex flex-col items-center justify-center py-2 overflow-hidden">
-                <div
-                  class=${`relative w-full overflow-hidden rounded-lg bg-roti-void border border-white/10 transition-all duration-300 ${
-                    mode === "lomo"
-                      ? lomoSize === "compartir"
-                        ? "max-w-full aspect-[4/3] scale-[1.01]"
-                        : "max-w-[380px] aspect-[4/3]"
-                      : "max-w-[300px] aspect-square"
-                  }`}
-                >
-                  <img
-                    key=${previewPhoto.src}
-                    src=${previewPhoto.src}
-                    alt=${previewPhoto.alt}
-                    class="w-full h-full object-cover object-center transition duration-500 animate-fade-up"
-                  />
-                  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/15"></div>
-                  <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-black/70 text-roti-amber border border-roti-amber/35 backdrop-blur-sm">
-                      ${previewPhoto.tag}
-                    </span>
-                    ${mode === "lomo" &&
-                    lomoSize === "compartir" &&
-                    html`<span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-1 rounded bg-roti-amber text-roti-void">XL 2/3 pers.</span>`}
-                  </div>
-                </div>
+              <div class="py-1 overflow-hidden">
+                <${StudioStackCanvas} layers=${visualLayers} mode=${mode} lomoSize=${lomoSize} />
               </div>
 
-              <!-- Structured Active Layers Chips (from top bun to bottom bun) -->
-              <div class="flex flex-wrap gap-1.5">
+              <div class="hidden sm:flex flex-wrap gap-1.5">
                 ${visualLayers.map(
                   (layer) => html`
                     <span
@@ -490,29 +597,29 @@ export function BurgerCustomizer({
                 )}
               </div>
 
-              <div class="pt-5 border-t border-white/10 space-y-4">
+              <div class="pt-3 sm:pt-5 border-t border-white/10 space-y-3 sm:space-y-4">
                 <div class="flex items-baseline justify-between gap-3">
                   <div>
                     <p class="text-[10px] text-roti-stone uppercase tracking-widest">Total armado</p>
-                    <h3 class="font-display font-bold text-xl sm:text-2xl text-white uppercase">
+                    <h3 class="font-display font-bold text-lg sm:text-2xl text-white uppercase">
                       ${mode === "lomo" ? lomoBaseName : burgerBaseName}
                     </h3>
                   </div>
-                  <p class="font-display font-black text-3xl text-roti-amber">${formatARS(totalPrice)}</p>
+                  <p class="font-display font-black text-2xl sm:text-3xl text-roti-amber">${formatARS(totalPrice)}</p>
                 </div>
 
-                <div class="space-y-2">
-                  <p class="text-[11px] font-semibold uppercase tracking-wider text-roti-stone">Composición:</p>
-                  <p class="text-xs text-roti-cream leading-relaxed">
+                <div class="space-y-1">
+                  <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-roti-stone">Composición:</p>
+                  <p class="text-[11px] sm:text-xs text-roti-cream leading-relaxed">
                     ${selectedList.join(" · ")}
                     ${removedDefaults.length > 0 && html` <span class="text-orange-300">· Sin ${removedDefaults.join(", Sin ")}</span>`}
                   </p>
                 </div>
 
-                <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <div class="flex gap-2 pt-1">
                   <button
                     onClick=${handleAddCustom}
-                    class=${`flex-1 py-3.5 px-5 rounded-md font-bold text-sm transition flex items-center justify-center gap-2 ${
+                    class=${`flex-1 py-2.5 sm:py-3.5 px-4 sm:px-5 rounded-md font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 ${
                       justAdded
                         ? "bg-roti-green text-white"
                         : "bg-roti-amber hover:bg-amber-400 text-roti-void"
@@ -524,7 +631,7 @@ export function BurgerCustomizer({
                   </button>
                   <button
                     onClick=${handleReset}
-                    class="py-3.5 px-4 rounded-md border border-white/15 hover:border-white/35 text-xs font-semibold text-roti-stone hover:text-white transition"
+                    class="py-2.5 sm:py-3.5 px-3 sm:px-4 rounded-md border border-white/15 hover:border-white/35 text-xs font-semibold text-roti-stone hover:text-white transition"
                   >
                     Reiniciar
                   </button>
@@ -573,13 +680,13 @@ export function BurgerCustomizer({
 
             ${grouped.map(
               (group) => html`
-                <div key=${group.key} class="py-6 first:pt-0 space-y-4">
+                <div key=${group.key} class="py-4 sm:py-6 first:pt-0 space-y-2.5 sm:space-y-4">
                   <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 class="font-display font-bold text-lg sm:text-xl text-white uppercase">${group.title}</h3>
-                    <span class="text-xs text-roti-stone">${group.hint}</span>
+                    <h3 class="font-display font-bold text-base sm:text-xl text-white uppercase">${group.title}</h3>
+                    <span class="text-[11px] sm:text-xs text-roti-stone">${group.hint}</span>
                   </div>
 
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
                     ${group.items.map((ing) => {
                       const qty = counts[ing.id] || 0;
                       const isActive = qty > 0;

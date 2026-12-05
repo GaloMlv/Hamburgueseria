@@ -206,18 +206,18 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
   }, [categories, products, selectedCat, search]);
 
   return html`
-    <section id="menu" class="py-16 sm:py-24 bg-roti-void border-b border-white/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+    <section id="menu" class="py-8 sm:py-24 bg-roti-void border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-14">
         <!-- Editorial Highlight Strip -->
         ${featuredProducts.length > 0 &&
         html`
-          <div class="space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4">
+          <div class="space-y-4 sm:space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-3 border-b border-white/10 pb-3 sm:pb-4">
               <div>
-                <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-amber">
+                <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-amber">
                   01 · Protagonistas de la carta
                 </p>
-                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white uppercase mt-1">
+                <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-white uppercase mt-0.5 sm:mt-1">
                   Los más pedidos de Roti Bombal
                 </h2>
               </div>
@@ -237,33 +237,34 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
                 .map((p) => {
                   const displayPrice = p.variants?.length ? p.variants[0].price : p.price;
                   return html`
-                    <article key=${p.id} class="py-6 md:py-0 md:px-6 first:md:pl-0 last:md:pr-0 flex flex-col justify-between gap-4 group">
-                      <div class="space-y-4">
-                        <div class="relative h-52 overflow-hidden bg-roti-espresso">
-                          <img
-                            src=${p.image_url || "/static/images/lomo-argentino.webp"}
-                            alt=${p.title}
-                            class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500"
-                          />
-                        </div>
-                        <div class="space-y-1.5">
+                    <article key=${p.id} class="py-3.5 md:py-0 md:px-6 first:md:pl-0 last:md:pr-0 flex flex-row md:flex-col items-center md:items-stretch justify-between gap-3.5 md:gap-4 group">
+                      <div class="relative w-20 h-20 sm:w-24 sm:h-24 md:w-full md:h-52 shrink-0 overflow-hidden bg-roti-espresso rounded md:rounded-none">
+                        <img
+                          src=${p.image_url || "/static/images/lomo-argentino.webp"}
+                          alt=${p.title}
+                          class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500"
+                        />
+                      </div>
+
+                      <div class="flex-1 min-w-0 flex flex-col justify-between gap-2 md:gap-3">
+                        <div class="space-y-1">
                           <div class="flex items-baseline justify-between gap-2">
-                            <h3 class="font-display font-bold text-xl text-white uppercase">${p.title}</h3>
-                            <span class="font-display font-bold text-lg text-roti-amber shrink-0">
+                            <h3 class="font-display font-bold text-base sm:text-xl text-white uppercase truncate">${p.title}</h3>
+                            <span class="font-display font-bold text-sm sm:text-lg text-roti-amber shrink-0">
                               ${p.variants?.length ? `Desde ${formatARS(displayPrice)}` : formatARS(displayPrice)}
                             </span>
                           </div>
-                          <p class="text-xs text-roti-stone leading-relaxed line-clamp-2">${p.description}</p>
+                          <p class="text-[11px] sm:text-xs text-roti-stone leading-snug sm:leading-relaxed line-clamp-1 sm:line-clamp-2">${p.description}</p>
                         </div>
-                      </div>
 
-                      <div class="pt-1">
-                        <button
-                          onClick=${() => setModalProduct(p)}
-                          class="px-5 py-2 rounded-full bg-roti-amber hover:bg-amber-400 text-roti-void font-extrabold text-xs transition"
-                        >
-                          ${p.variants?.length ? `Elegir · Desde ${formatARS(displayPrice)}` : `Elegir · ${formatARS(displayPrice)}`}
-                        </button>
+                        <div>
+                          <button
+                            onClick=${() => setModalProduct(p)}
+                            class="px-4 sm:px-5 py-1.5 sm:py-2 rounded-full bg-roti-amber hover:bg-amber-400 text-roti-void font-extrabold text-[11px] sm:text-xs transition"
+                          >
+                            ${p.variants?.length ? `Elegir · Desde ${formatARS(displayPrice)}` : `Elegir · ${formatARS(displayPrice)}`}
+                          </button>
+                        </div>
                       </div>
                     </article>
                   `;
@@ -273,7 +274,7 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
         `}
 
         <!-- Cardless Editorial Full Menu -->
-        <div class="space-y-8">
+        <div class="space-y-5 sm:space-y-8">
           <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-greenGlow">
@@ -328,7 +329,7 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
           </div>
 
           <!-- Dish Lists by Category -->
-          <div class="space-y-12">
+          <div class="space-y-7 sm:space-y-12">
             ${filteredCategories.length === 0 &&
             html`
               <div class="py-12 text-center border border-white/10">
@@ -347,22 +348,22 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
 
             ${filteredCategories.map(
               (cat) => html`
-                <div key=${cat.id} class="space-y-6">
+                <div key=${cat.id} class="space-y-3.5 sm:space-y-6">
                   <div class="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-roti-cream uppercase">
+                    <h3 class="font-display font-extrabold text-xl sm:text-3xl text-roti-cream uppercase">
                       ${cat.title}
                     </h3>
                     ${cat.description &&
-                    html`<span class="text-xs font-medium text-roti-amber">${cat.description}</span>`}
+                    html`<span class="text-[11px] sm:text-xs font-medium text-roti-amber">${cat.description}</span>`}
                   </div>
 
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-4 sm:gap-y-8">
                     ${cat.items.map((p) => {
                       const hasVariants = p.variants && p.variants.length > 0;
                       const baseOrFirstPrice = hasVariants ? p.variants[0].price : p.price;
                       return html`
-                        <div key=${p.id} class="flex items-start gap-4 sm:gap-5 group pb-6 border-b border-white/10">
-                          <div class="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 overflow-hidden bg-roti-espresso">
+                        <div key=${p.id} class="flex items-start gap-3 sm:gap-5 group pb-4 sm:pb-6 border-b border-white/10">
+                          <div class="relative w-16 h-16 sm:w-28 sm:h-28 shrink-0 overflow-hidden bg-roti-espresso rounded sm:rounded-none">
                             <img
                               src=${p.image_url || "/static/images/lomo-argentino.webp"}
                               alt=${p.title}
@@ -370,36 +371,36 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
                             />
                             ${p.is_demo &&
                             html`
-                              <span class="absolute top-1 left-1 px-1.5 py-0.5 bg-roti-ember text-[9px] font-bold text-white uppercase">
+                              <span class="absolute top-0.5 left-0.5 sm:top-1 sm:left-1 px-1 py-0.5 bg-roti-ember text-[8px] sm:text-[9px] font-bold text-white uppercase">
                                 Demo
                               </span>
                             `}
                           </div>
 
-                          <div class="flex-1 min-w-0 space-y-2">
+                          <div class="flex-1 min-w-0 space-y-1 sm:space-y-2">
                             <div class="flex items-baseline justify-between gap-2">
-                              <h4 class="font-display font-bold text-base sm:text-lg text-white uppercase tracking-tight">
+                              <h4 class="font-display font-bold text-sm sm:text-lg text-white uppercase tracking-tight">
                                 ${p.title}
                               </h4>
                             </div>
 
                             ${p.description &&
-                            html`<p class="text-xs text-roti-stone leading-relaxed line-clamp-2">${p.description}</p>`}
+                            html`<p class="text-[11px] sm:text-xs text-roti-stone leading-snug sm:leading-relaxed line-clamp-1 sm:line-clamp-2">${p.description}</p>`}
 
                             ${hasVariants &&
                             html`
-                              <p class="text-[11px] text-roti-cream/85 font-medium">
+                              <p class="text-[10px] sm:text-[11px] text-roti-cream/85 font-medium truncate sm:whitespace-normal">
                                 ${p.variants.map((v) => `${v.name}: ${formatARS(v.price)}`).join("  ·  ")}
                               </p>
                             `}
 
-                            <div class="flex flex-wrap items-center gap-3 pt-1">
+                            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-0.5 sm:pt-1">
                               ${!p.available
                                 ? html`<span class="text-xs font-semibold text-roti-ember">Sin stock temporal</span>`
                                 : html`
                                     <button
                                       onClick=${() => setModalProduct(p)}
-                                      class="px-5 py-1.5 rounded-full bg-roti-amber hover:bg-amber-400 text-roti-void font-extrabold text-xs transition"
+                                      class="px-4 sm:px-5 py-1 sm:py-1.5 rounded-full bg-roti-amber hover:bg-amber-400 text-roti-void font-extrabold text-[11px] sm:text-xs transition"
                                     >
                                       ${hasVariants
                                         ? `Elegir · Desde ${formatARS(baseOrFirstPrice)}`
@@ -411,7 +412,7 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
                                     html`
                                       <button
                                         onClick=${() => onOpenCustomizerWithBurger(p)}
-                                        class="text-xs font-medium text-roti-stone hover:text-roti-amber transition"
+                                        class="text-[11px] sm:text-xs font-medium text-roti-stone hover:text-roti-amber transition"
                                       >
                                         Armar por capas
                                       </button>

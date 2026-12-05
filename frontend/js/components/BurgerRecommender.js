@@ -136,14 +136,14 @@ export function BurgerRecommender({ products, onAddToCart, onCustomizeBurger }) 
   const rec = finished ? getRecommendation() : null;
 
   return html`
-    <section id="recomendador" class="py-16 sm:py-24 bg-roti-void border-b border-white/10">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-5">
+    <section id="recomendador" class="py-8 sm:py-24 bg-roti-void border-b border-white/10">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-10">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4 border-b border-white/10 pb-3 sm:pb-5">
           <div>
-            <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-greenGlow">
+            <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-greenGlow">
               04 · Asistente de Carta Completa
             </p>
-            <h2 class="font-display font-extrabold text-3xl sm:text-5xl text-white uppercase mt-1">
+            <h2 class="font-display font-extrabold text-2xl sm:text-5xl text-white uppercase mt-0.5 sm:mt-1">
               ¿Qué pedimos hoy?
             </h2>
           </div>
@@ -152,10 +152,10 @@ export function BurgerRecommender({ products, onAddToCart, onCustomizeBurger }) 
           </p>
         </div>
 
-        <div class="bg-roti-espresso border border-white/10 p-6 sm:p-10">
+        <div class="bg-roti-espresso border border-white/10 p-4 sm:p-10">
           ${!finished
             ? html`
-                <div class="space-y-8">
+                <div class="space-y-5 sm:space-y-8">
                   <div class="space-y-2">
                     <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-roti-stone">
                       <span>Paso ${step + 1} de ${QUESTIONS.length}</span>
@@ -169,25 +169,25 @@ export function BurgerRecommender({ products, onAddToCart, onCustomizeBurger }) 
                     </div>
                   </div>
 
-                  <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-white">${currentQ.question}</h3>
+                  <h3 class="font-display font-extrabold text-xl sm:text-3xl text-white">${currentQ.question}</h3>
 
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4">
                     ${currentQ.options.map(
                       (opt) => html`
                         <button
                           key=${opt.value}
                           onClick=${() => choose(currentQ.key, opt.value)}
-                          class="p-5 border border-white/15 hover:border-roti-amber bg-roti-void/60 text-left transition group"
+                          class="p-3.5 sm:p-5 border border-white/15 hover:border-roti-amber bg-roti-void/60 text-left transition group"
                         >
                           <div class="flex items-center justify-between">
-                            <span class="font-bold text-base text-white group-hover:text-roti-amber transition">
+                            <span class="font-bold text-sm sm:text-base text-white group-hover:text-roti-amber transition">
                               ${opt.label}
                             </span>
                             <span class="text-roti-stone group-hover:text-roti-amber transition">
                               <${Icon} name="arrow-right" className="w-4 h-4" />
                             </span>
                           </div>
-                          <p class="text-xs text-roti-stone mt-1.5">${opt.desc}</p>
+                          <p class="text-[11px] sm:text-xs text-roti-stone mt-1">${opt.desc}</p>
                         </button>
                       `
                     )}

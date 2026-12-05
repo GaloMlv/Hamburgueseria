@@ -7,7 +7,6 @@ import { CartDrawer } from "./components/CartDrawer.js";
 import { Hero } from "./components/Hero.js";
 import { MenuSection } from "./components/MenuSection.js";
 import { MobileBottomBar, Navbar } from "./components/Navbar.js";
-import { PromosAndWheel } from "./components/PromosAndWheel.js";
 import { html } from "./utils.js";
 
 const { useEffect, useState } = window.React;
@@ -208,11 +207,6 @@ function App() {
                 products=${bootstrap.products}
                 onAddToCart=${addToCart}
                 onCustomizeBurger=${handleCustomizeBurger}
-              />
-
-              <${PromosAndWheel}
-                promotions=${bootstrap.promotions}
-                onApplyPromoCode=${handleApplyPromoCode}
               />
 
               <${BrandAndLocation} business=${bootstrap.business} />

@@ -45,55 +45,55 @@ export function Hero({ business }) {
 
   return html`
     <section id="inicio" class="relative bg-roti-void topo-curves editorial-grid-lines border-b border-white/10">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-16 lg:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-8 items-center">
           <!-- Left Editorial Typography Column -->
-          <div class="lg:col-span-6 space-y-6 animate-fade-up">
-            <div class="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-stone">
-              <span class="w-6 h-px bg-roti-amber"></span>
+          <div class="lg:col-span-6 space-y-4 sm:space-y-6 animate-fade-up">
+            <div class="flex items-center gap-3 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-stone">
+              <span class="w-5 sm:w-6 h-px bg-roti-amber"></span>
               <span>San Rafael, Mendoza · ${business?.slogan || "¡SE PRENDIERON LAS COCINAS!"}</span>
             </div>
 
-            <h1 class="font-display font-black text-4xl sm:text-5xl xl:text-[3.4rem] leading-[1.02] tracking-tight text-roti-cream uppercase">
+            <h1 class="font-display font-black text-3xl sm:text-5xl xl:text-[3.4rem] leading-[1.02] tracking-tight text-roti-cream uppercase">
               <span class="block">Lomos al disco.</span>
               <span class="block">Burgers y viandas.</span>
               <span class="block text-roti-amber">A la plancha.</span>
             </h1>
 
-            <p class="text-sm sm:text-base text-roti-stone max-w-lg leading-relaxed">
+            <p class="text-xs sm:text-base text-roti-stone max-w-lg leading-relaxed">
               Cocina de rotisería en la esquina de <span class="text-roti-cream font-medium">Av. Domingo Bombal y San Juan</span>:
               lomos de vacío desmenuzado, hamburguesas con papas fritas, sándwiches de milanesa,
               chorilomos, pizzas, empanadas y viandas diarias.
             </p>
 
             <!-- Crisp Editorial CTAs -->
-            <div class="flex flex-wrap items-center gap-3 pt-2">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 pt-1 sm:pt-2">
               <button
                 onClick=${() => scrollTo("#menu")}
-                class="inline-flex items-center gap-2 bg-roti-amber hover:bg-amber-400 text-roti-void font-bold text-sm px-5 py-3.5 rounded-md transition"
+                class="inline-flex items-center gap-1.5 sm:gap-2 bg-roti-amber hover:bg-amber-400 text-roti-void font-bold text-xs sm:text-sm px-4 sm:px-5 py-2.5 sm:py-3.5 rounded-md transition"
               >
                 <span>Ver la carta</span>
-                <${Icon} name="arrow-right" className="w-4 h-4" />
+                <${Icon} name="arrow-right" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </button>
 
               <button
                 onClick=${() => scrollTo("#personalizador")}
-                class="inline-flex items-center gap-2 bg-transparent hover:bg-white/5 text-roti-cream border border-white/25 hover:border-roti-amber font-semibold text-sm px-5 py-3.5 rounded-md transition"
+                class="inline-flex items-center gap-1.5 sm:gap-2 bg-transparent hover:bg-white/5 text-roti-cream border border-white/25 hover:border-roti-amber font-semibold text-xs sm:text-sm px-4 sm:px-5 py-2.5 sm:py-3.5 rounded-md transition"
               >
                 <span>Armar mi burger</span>
               </button>
 
               <button
                 onClick=${() => scrollTo("#recomendador")}
-                class="inline-flex items-center gap-2 bg-roti-espresso hover:bg-white/10 text-roti-amber border border-roti-amber/40 hover:border-roti-amber font-semibold text-sm px-5 py-3.5 rounded-md transition"
+                class="inline-flex items-center gap-1.5 sm:gap-2 bg-roti-espresso hover:bg-white/10 text-roti-amber border border-roti-amber/40 hover:border-roti-amber font-semibold text-xs sm:text-sm px-4 sm:px-5 py-2.5 sm:py-3.5 rounded-md transition"
               >
-                <${Icon} name="compass" className="w-4 h-4" />
+                <${Icon} name="compass" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                 <span>¿No sabes qué pedir?</span>
               </button>
             </div>
 
             <!-- Quiet Operational Metadata -->
-            <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/10 max-w-lg text-xs">
+            <div class="hidden sm:grid grid-cols-3 gap-4 pt-6 border-t border-white/10 max-w-lg text-xs">
               <div>
                 <p class="text-roti-stone uppercase tracking-wider text-[10px]">Todos los días</p>
                 <p class="text-roti-cream font-semibold mt-0.5">09:30 a 00:00 hs</p>
@@ -110,12 +110,12 @@ export function Hero({ business }) {
           </div>
 
           <!-- Right Clean Seamless Culinary Showcase -->
-          <div class="lg:col-span-6 space-y-4 animate-fade-up-delay">
+          <div class="lg:col-span-6 space-y-2.5 sm:space-y-4 animate-fade-up-delay">
             <div class="relative overflow-hidden bg-roti-void">
               <img
                 src=${current.image}
                 alt=${current.caption}
-                class="w-full h-[300px] sm:h-[400px] lg:h-[440px] object-cover object-center transition-opacity duration-300"
+                class="w-full h-[180px] sm:h-[360px] lg:h-[440px] object-cover object-center transition-opacity duration-300"
               />
               <!-- Subtle edge fade into #111111 background (no boxed frame, no floating cards) -->
               <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-roti-void via-transparent to-roti-void/40"></div>

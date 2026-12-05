@@ -8,10 +8,10 @@ export function BrandAndLocation({ business }) {
   const osmBbox = `${(lng - 0.008).toFixed(5)}%2C${(lat - 0.005).toFixed(5)}%2C${(lng + 0.008).toFixed(5)}%2C${(lat + 0.005).toFixed(5)}`;
 
   return html`
-    <section id="local" class="py-16 sm:py-24 bg-roti-espresso border-b border-white/10">
+    <section id="local" class="py-8 sm:py-24 bg-roti-espresso border-b border-white/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Location, Contact & Map -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
           <div class="lg:col-span-5 space-y-6 flex flex-col justify-between">
             <div class="space-y-5">
               <div>
@@ -91,10 +91,10 @@ export function BrandAndLocation({ business }) {
                 <${Icon} name="arrow-up-right" className="w-3.5 h-3.5" />
               </a>
             </div>
-            <div class="flex-1 min-h-[320px] bg-roti-void">
+            <div class="flex-1 min-h-[200px] sm:min-h-[320px] bg-roti-void">
               <iframe
                 title="Mapa Roti Bombal San Rafael"
-                class="w-full h-full min-h-[320px] border-0 opacity-90"
+                class="w-full h-full min-h-[200px] sm:min-h-[320px] border-0 opacity-90"
                 loading="lazy"
                 src=${`https://www.openstreetmap.org/export/embed.html?bbox=${osmBbox}&layer=mapnik&marker=${lat}%2C${lng}`}
               ></iframe>
