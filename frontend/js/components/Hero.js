@@ -128,7 +128,11 @@ export function Hero({ business }) {
               <span class="text-xs font-bold text-roti-amber">Desde ${formatARS(current.price)}</span>
             </div>
 
-            <div class="flex items-center gap-4 overflow-x-auto no-scrollbar pb-1">
+            <div class="flex items-center justify-between sm:hidden text-[10px] font-semibold uppercase tracking-wider text-roti-amber/85">
+              <span>Categorías destacadas</span>
+              <span>Deslizá →</span>
+            </div>
+            <div class="flex items-center gap-4 overflow-x-auto roti-hscroll pb-2">
               ${SHOWCASE_ITEMS.map(
                 (item, idx) => html`
                   <button

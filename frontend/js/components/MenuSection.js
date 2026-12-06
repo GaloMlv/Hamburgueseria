@@ -178,7 +178,6 @@ function ProductModal({ product, onClose, onAdd, onOpenCustomizer }) {
 
 export function MenuSection({ categories, products, onAddToCart, onOpenCustomizerWithBurger }) {
   const [selectedCat, setSelectedCat] = useState(() => categories?.[0]?.id || "");
-  const [search, setSearch] = useState("");
   const [modalProduct, setModalProduct] = useState(null);
 
   useEffect(() => {
@@ -188,30 +187,21 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
   }, [categories, selectedCat]);
 
   const filteredCategories = useMemo(() => {
-    const q = search.trim().toLowerCase();
     return categories
-      .filter((c) => Boolean(q) || c.id === selectedCat)
-      .map((cat) => {
-        const items = products.filter((p) => {
-          if (p.category_id !== cat.id) return false;
-          if (!q) return true;
-          return (
-            p.title.toLowerCase().includes(q) ||
-            p.description.toLowerCase().includes(q) ||
-            (p.ingredients || []).some((i) => i.toLowerCase().includes(q))
-          );
-        });
-        return { ...cat, items };
-      })
+      .filter((c) => c.id === selectedCat)
+      .map((cat) => ({
+        ...cat,
+        items: products.filter((p) => p.category_id === cat.id),
+      }))
       .filter((c) => c.items.length > 0);
-  }, [categories, products, selectedCat, search]);
+  }, [categories, products, selectedCat]);
 
   return html`
     <section id="menu" class="py-8 sm:py-24 bg-roti-void border-b border-white/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-10">
         <!-- Cardless Editorial Full Menu -->
-        <div class="space-y-5 sm:space-y-8">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-4 sm:space-y-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-2">
             <div>
               <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-roti-greenGlow">
                 Carta Oficial Completa
@@ -220,33 +210,20 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
                 Menú Roti Bombal
               </h2>
             </div>
-
-            <div class="relative w-full md:w-72">
-              <input
-                type="search"
-                value=${search}
-                onInput=${(e) => setSearch(e.target.value)}
-                placeholder="Buscar lomo, burger, pizza..."
-                class="w-full bg-transparent border-b border-white/25 focus:border-roti-amber pl-7 pr-3 py-2 text-sm text-white placeholder-roti-stone/60 focus:outline-none transition"
-              />
-              <span class="text-roti-stone absolute left-0 top-2.5">
-                <${Icon} name="search" className="w-4 h-4" />
-              </span>
-            </div>
+            <span class="sm:hidden text-[10px] font-semibold uppercase tracking-wider text-roti-amber/90">
+              Deslizá las categorías →
+            </span>
           </div>
 
-          <!-- Horizontal Typography Category Bar (no "Todas") -->
-          <div class="flex items-center md:flex-wrap gap-x-6 gap-y-2.5 overflow-x-auto md:overflow-visible no-scrollbar border-b border-white/15 pb-3">
+          <!-- Horizontal Typography Category Bar (with visible mobile slider) -->
+          <div class="flex items-center md:flex-wrap gap-x-6 gap-y-2.5 overflow-x-auto md:overflow-visible roti-hscroll border-b border-white/15 pb-3">
             ${categories.map(
               (cat) => html`
                 <button
                   key=${cat.id}
-                  onClick=${() => {
-                    setSelectedCat(cat.id);
-                    if (search) setSearch("");
-                  }}
+                  onClick=${() => setSelectedCat(cat.id)}
                   class=${`shrink-0 text-sm sm:text-base pb-1 border-b-2 transition ${
-                    !search.trim() && selectedCat === cat.id
+                    selectedCat === cat.id
                       ? "font-display font-extrabold text-white border-roti-amber"
                       : "font-medium text-roti-stone border-transparent hover:text-white"
                   }`}
@@ -262,16 +239,7 @@ export function MenuSection({ categories, products, onAddToCart, onOpenCustomize
             ${filteredCategories.length === 0 &&
             html`
               <div class="py-12 text-center border border-white/10">
-                <p class="text-roti-stone text-sm">No hay resultados para "${search}".</p>
-                <button
-                  onClick=${() => {
-                    setSearch("");
-                    setSelectedCat(categories[0]?.id || "");
-                  }}
-                  class="mt-3 text-xs font-bold uppercase tracking-wider text-roti-amber hover:underline"
-                >
-                  Restablecer filtros
-                </button>
+                <p class="text-roti-stone text-sm">No hay platos disponibles en esta categoría.</p>
               </div>
             `}
 

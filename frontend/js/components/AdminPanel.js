@@ -406,7 +406,7 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
                       </div>
                       <p class="text-[11px] text-roti-stone line-clamp-2">${p.description}</p>
                       <div class="flex flex-wrap gap-1.5 pt-1">
-                        <button onClick=${() => setEditingProd({ ...p })} class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-roti-amber hover:text-roti-void text-[11px] font-bold">Editar</button>
+                        <button onClick=${() => { setEditingProd({ ...p }); window.scrollTo({ top: 0, behavior: "smooth" }); }} class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-roti-amber hover:text-roti-void text-[11px] font-bold">Editar</button>
                         <button
                           onClick=${async () => {
                             await api.adminUpsertProduct({ ...p, enabled: !p.enabled });
@@ -557,7 +557,7 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
                       <p class="text-xs text-roti-stone">${formatARS(ing.price)}</p>
                     </div>
                     <div class="flex gap-1.5">
-                      <button onClick=${() => setEditingIng({ ...ing })} class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold">Editar</button>
+                      <button onClick=${() => { setEditingIng({ ...ing }); window.scrollTo({ top: 0, behavior: "smooth" }); }} class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold">Editar</button>
                       <button
                         onClick=${async () => {
                           await api.adminUpsertIngredient({ ...ing, enabled: !ing.enabled });
@@ -632,7 +632,7 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
                     </div>
                     <p class="text-xs text-roti-stone">${pr.subtitle}</p>
                     <div class="flex gap-2 pt-2">
-                      <button onClick=${() => setEditingPromo({ ...pr })} class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold">Editar</button>
+                      <button onClick=${() => { setEditingPromo({ ...pr }); window.scrollTo({ top: 0, behavior: "smooth" }); }} class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-bold">Editar</button>
                       <button
                         onClick=${async () => {
                           await api.adminUpsertPromo({ ...pr, active: !pr.active });

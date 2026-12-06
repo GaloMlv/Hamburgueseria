@@ -541,7 +541,7 @@ export function BurgerCustomizer({
                   <img
                     src=${`/static/images/layers/${ing.layer_key}.png`}
                     alt=${ing.name}
-                    class="w-24 sm:w-28 h-14 sm:h-16 object-contain"
+                    class="w-16 sm:w-28 h-10 sm:h-16 object-contain"
                   />
                   <div class="space-y-0.5">
                     <p class="text-xs sm:text-sm font-bold text-white leading-tight">${ing.name}</p>
@@ -572,7 +572,7 @@ export function BurgerCustomizer({
                   <img
                     src=${`/static/images/layers/${ing.layer_key}.png`}
                     alt=${ing.name}
-                    class="w-20 sm:w-24 h-12 sm:h-14 object-contain"
+                    class="w-16 sm:w-24 h-10 sm:h-14 object-contain"
                   />
                   <div class="space-y-0.5">
                     <p class="text-xs font-bold text-white leading-tight">${ing.name}</p>
@@ -679,22 +679,22 @@ export function BurgerCustomizer({
   };
 
   return html`
-    <section id="personalizador" class="py-8 sm:py-20 bg-roti-void border-b border-white/10">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+    <section id="personalizador" class="py-5 sm:py-16 bg-roti-void border-b border-white/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3.5 sm:space-y-8">
         <!-- Top Bar: Back to Menu + Independent Configurator Switcher -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <a
             href="#menu"
-            class="inline-flex items-center gap-1.5 text-xs font-semibold text-roti-stone hover:text-white transition"
+            class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-roti-stone hover:text-white transition"
           >
             <span>← Volver al menú</span>
           </a>
 
-          <div class="inline-flex rounded-full bg-roti-espresso border border-white/15 p-1 gap-1">
+          <div class="w-full sm:w-auto grid grid-cols-2 sm:inline-flex rounded-full bg-roti-espresso border border-white/15 p-1 gap-1">
             <button
               type="button"
               onClick=${() => switchMode("burger")}
-              class=${`px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider transition ${
+              class=${`px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition ${
                 mode === "burger"
                   ? "bg-roti-amber text-roti-void"
                   : "text-roti-stone hover:text-white"
@@ -705,7 +705,7 @@ export function BurgerCustomizer({
             <button
               type="button"
               onClick=${() => switchMode("lomo")}
-              class=${`px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider transition ${
+              class=${`px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold uppercase tracking-wider transition ${
                 mode === "lomo"
                   ? "bg-roti-amber text-roti-void"
                   : "text-roti-stone hover:text-white"
@@ -716,23 +716,23 @@ export function BurgerCustomizer({
           </div>
         </div>
 
-        <!-- Reference-Style Split Header Hero -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center border-b border-white/10 pb-6">
-          <div class="md:col-span-6 space-y-2">
-            <p class="font-display font-black text-2xl sm:text-3xl text-white uppercase tracking-tight leading-none">
+        <!-- Reference-Style Split Header Hero (Compact on mobile so options appear immediately) -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-6 items-center border-b border-white/10 pb-3 sm:pb-6">
+          <div class="md:col-span-6 space-y-1 sm:space-y-2">
+            <p class="font-display font-black text-lg sm:text-3xl text-white uppercase tracking-tight leading-none">
               ${mode === "lomo" ? "ARMÁ TU PROPIO" : "ARMÁ TU PROPIA"}
             </p>
-            <h2 class="font-display font-black text-4xl sm:text-6xl text-roti-amber uppercase leading-[0.95] tracking-tight">
+            <h2 class="font-display font-black text-3xl sm:text-6xl text-roti-amber uppercase leading-[0.95] tracking-tight">
               ${mode === "lomo" ? "LOMO" : "HAMBURGUESA"}
             </h2>
-            <p class="text-xs sm:text-sm text-roti-stone max-w-md pt-1">
+            <p class="text-[11px] sm:text-sm text-roti-stone max-w-md pt-0.5 sm:pt-1">
               ${mode === "lomo"
                 ? "Elegí tus ingredientes y disfrutá un lomo a tu gusto. Incluye papas fritas."
                 : "Elegí tus ingredientes y creá la combinación perfecta. Incluye papas fritas."}
             </p>
           </div>
 
-          <div class="md:col-span-6 relative h-40 sm:h-56 overflow-hidden rounded-xl bg-roti-void">
+          <div class="hidden md:block md:col-span-6 relative h-56 overflow-hidden rounded-xl bg-roti-void">
             <img
               key=${heroImage}
               src=${heroImage}
@@ -745,9 +745,14 @@ export function BurgerCustomizer({
         </div>
 
         <!-- Main Interactive Workspace: Left Category Rail + Right Options Stage -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-          <!-- Left Sidebar (Horizontal compact strip on mobile, Vertical rail on desktop) -->
-          <div class="lg:col-span-4 flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible no-scrollbar pb-1 lg:pb-0">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-6 items-start">
+          <!-- Left Sidebar (Visible horizontal slider strip on mobile, Vertical rail on desktop) -->
+          <div class="lg:col-span-4 space-y-1">
+            <div class="flex items-center justify-between lg:hidden text-[10px] font-semibold uppercase tracking-wider text-roti-amber/90">
+              <span>Pasos</span>
+              <span>Deslizá →</span>
+            </div>
+            <div class="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible roti-hscroll pb-2 lg:pb-0">
             ${sidebarCategories.map((cat) => {
               const active = cat.key === activeCategory?.key;
               return html`
@@ -775,11 +780,12 @@ export function BurgerCustomizer({
                 </button>
               `;
             })}
+            </div>
           </div>
 
           <!-- Right Active Option Panel -->
-          <div class="lg:col-span-8 space-y-4">
-            <div class="bg-roti-espresso border border-white/10 rounded-xl p-4 sm:p-6 space-y-4">
+          <div class="lg:col-span-8 space-y-3 sm:space-y-4">
+            <div class="bg-roti-espresso border border-white/10 rounded-xl p-3 sm:p-6 space-y-3 sm:space-y-4">
               <div class="flex items-baseline justify-between gap-2">
                 <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white">
                   ${activeCategory?.prompt || ""}

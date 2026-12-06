@@ -112,7 +112,7 @@ export function Navbar({
 
             ${hoursOpen &&
             html`
-              <div class="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-72 sm:w-80 bg-roti-espresso border border-white/15 shadow-2xl p-4 z-50 rounded-md animate-fade-up">
+              <div class="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-72 sm:w-80 bg-roti-espresso border border-white/15 shadow-2xl p-4 z-50 rounded-md animate-dropdown">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2.5 mb-3">
                   <div class="flex items-center gap-2">
                     <span class=${`w-2 h-2 rounded-full ${isOpen ? "bg-emerald-400" : "bg-red-500"}`}></span>
@@ -187,8 +187,9 @@ export function Navbar({
 
           <button
             onClick=${() => setMobileMenuOpen(!mobileMenuOpen)}
-            class="lg:hidden p-2 text-roti-cream hover:text-roti-amber transition"
+            class=${`lg:hidden p-2 text-roti-cream hover:text-roti-amber transition-transform duration-200 ${mobileMenuOpen ? "rotate-90 text-roti-amber" : ""}`}
             aria-label="Menú de navegación"
+            aria-expanded=${mobileMenuOpen}
           >
             <${Icon} name=${mobileMenuOpen ? "x" : "menu"} className="w-5 h-5" />
           </button>
@@ -198,7 +199,7 @@ export function Navbar({
       <!-- Mobile Dropdown -->
       ${mobileMenuOpen &&
       html`
-        <div class="lg:hidden border-t border-white/10 bg-roti-espresso px-4 py-4 space-y-1">
+        <div class="lg:hidden border-t border-white/10 bg-roti-espresso px-4 py-4 space-y-1 animate-dropdown">
           ${navItems.map(
             (item) => html`
               <button
