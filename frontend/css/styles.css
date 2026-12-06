@@ -17,6 +17,16 @@ html {
   scroll-behavior: smooth;
 }
 
+section[id] {
+  scroll-margin-top: 76px;
+}
+
+@media (min-width: 640px) {
+  section[id] {
+    scroll-margin-top: 92px;
+  }
+}
+
 html,
 body {
   background-color: var(--bg-void);

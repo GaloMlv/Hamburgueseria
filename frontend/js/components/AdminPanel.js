@@ -140,6 +140,13 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
     notify(`Pedido ${orderId} actualizado a "${nextStatus}"`);
   };
 
+  const deleteOrder = async (orderId) => {
+    if (!confirm(`¿Borrar definitivamente el pedido ${orderId}?`)) return;
+    await api.adminDeleteOrder(orderId);
+    await loadDashboard();
+    notify(`Pedido ${orderId} eliminado.`);
+  };
+
   const saveProduct = async (e) => {
     e.preventDefault();
     await api.adminUpsertProduct(editingProd);
@@ -295,6 +302,17 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
                             </button>
                           `
                         )}
+                        <button
+                          onClick=${() => deleteOrder(ord.id)}
+                          title="Borrar pedido"
+                          class=${`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                            ord.status === "Entregado"
+                              ? "bg-red-500/20 text-red-300 border-red-500/50 hover:bg-red-500 hover:text-white"
+                              : "bg-roti-void text-red-300/80 border-red-500/25 hover:bg-red-500/20 hover:text-red-200"
+                          }`}
+                        >
+                          ${ord.status === "Entregado" ? "Borrar entregado" : "Borrar"}
+                        </button>
                       </div>
                     </div>
                   </div>

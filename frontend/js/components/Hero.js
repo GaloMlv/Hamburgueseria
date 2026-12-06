@@ -80,7 +80,7 @@ export function Hero({ business }) {
                 onClick=${() => scrollTo("#personalizador")}
                 class="inline-flex items-center gap-1.5 sm:gap-2 bg-transparent hover:bg-white/5 text-roti-cream border border-white/25 hover:border-roti-amber font-semibold text-xs sm:text-sm px-4 sm:px-5 py-2.5 sm:py-3.5 rounded-md transition"
               >
-                <span>Armar mi burger</span>
+                <span>Armar mi burger/lomo</span>
               </button>
 
               <button

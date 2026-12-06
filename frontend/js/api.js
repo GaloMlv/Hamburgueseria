@@ -64,6 +64,8 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify({ status }),
     }),
+  adminDeleteOrder: (id) =>
+    request(`/api/admin/orders/${encodeURIComponent(id)}`, { method: "DELETE" }),
   adminUpsertIngredient: (ing) =>
     request("/api/admin/customizer/ingredients", {
       method: "POST",

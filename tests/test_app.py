@@ -129,6 +129,15 @@ class RotiBombalTests(unittest.TestCase):
         track_res2 = requests.get(f"{BASE_URL}/api/orders/{order_id}", timeout=5)
         self.assertEqual(track_res2.json()["order"]["status"], "Listo")
 
+        unauth_del = requests.delete(f"{BASE_URL}/api/admin/orders/{order_id}", timeout=5)
+        self.assertEqual(unauth_del.status_code, 401)
+
+        del_res = session.delete(f"{BASE_URL}/api/admin/orders/{order_id}", timeout=5)
+        self.assertEqual(del_res.status_code, 200)
+
+        track_res3 = requests.get(f"{BASE_URL}/api/orders/{order_id}", timeout=5)
+        self.assertEqual(track_res3.status_code, 404)
+
     def test_custom_lomo_order_calculation(self) -> None:
         session = requests.Session()
         res = session.post(

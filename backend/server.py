@@ -19,6 +19,7 @@ from typing import Any
 
 from PIL import Image
 from starlette.applications import Starlette
+from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
@@ -801,6 +802,22 @@ async def api_admin_update_order_status(request: Request) -> JSONResponse:
         conn.close()
 
 
+async def api_admin_delete_order(request: Request) -> JSONResponse:
+    denied = _require_admin(request)
+    if denied:
+        return denied
+    order_id = request.path_params["order_id"].upper()
+    conn = get_connection()
+    try:
+        cur = conn.execute("DELETE FROM orders WHERE UPPER(id) = ?", (order_id,))
+        if cur.rowcount == 0:
+            return JSONResponse({"error": "Pedido no encontrado."}, status_code=404)
+        conn.commit()
+        return JSONResponse({"ok": True})
+    finally:
+        conn.close()
+
+
 async def api_admin_upsert_ingredient(request: Request) -> JSONResponse:
     denied = _require_admin(request)
     if denied:
@@ -1005,6 +1022,7 @@ routes = [
     Route("/api/admin/products", api_admin_upsert_product, methods=["POST"]),
     Route("/api/admin/products/{product_id}", api_admin_delete_product, methods=["DELETE"]),
     Route("/api/admin/orders/{order_id}/status", api_admin_update_order_status, methods=["PATCH"]),
+    Route("/api/admin/orders/{order_id}", api_admin_delete_order, methods=["DELETE"]),
     Route("/api/admin/customizer/ingredients", api_admin_upsert_ingredient, methods=["POST"]),
     Route("/api/admin/promotions", api_admin_upsert_promo, methods=["POST"]),
     Route("/api/admin/promotions/{promo_id}", api_admin_delete_promo, methods=["DELETE"]),
@@ -1017,5 +1035,15 @@ routes = [
     Route("/personalizar", serve_spa, methods=["GET"]),
 ]
 
+class NoCacheAssetsMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        response = await call_next(request)
+        path = request.url.path
+        if path.startswith("/assets/") or path in {"/", "/admin", "/seguimiento", "/personalizar"}:
+            response.headers["Cache-Control"] = "no-cache, must-revalidate"
+        return response
+
+
 app = Starlette(debug=False, routes=routes)
 app.add_middleware(GZipMiddleware, minimum_size=500)
+app.add_middleware(NoCacheAssetsMiddleware)
