@@ -16,7 +16,7 @@ from typing import Optional
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from starlette.requests import Request
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+DATA_DIR = Path("/tmp/roti_data") if os.environ.get("VERCEL") else (Path(__file__).resolve().parent.parent / "data")
 SECRET_KEY_FILE = DATA_DIR / ".secret_key"
 SESSION_COOKIE_NAME = "roti_admin_session"
 SESSION_MAX_AGE_SECONDS = 60 * 60 * 12  # 12 hours

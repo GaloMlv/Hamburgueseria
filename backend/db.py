@@ -16,8 +16,9 @@ from pathlib import Path
 from typing import Any
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
-UPLOAD_DIR = BASE_DIR / "static" / "uploads"
+_IS_VERCEL = bool(os.environ.get("VERCEL"))
+DATA_DIR = Path("/tmp/roti_data") if _IS_VERCEL else (BASE_DIR / "data")
+UPLOAD_DIR = Path("/tmp/roti_uploads") if _IS_VERCEL else (BASE_DIR / "static" / "uploads")
 DB_PATH = Path(os.environ.get("ROTI_DB_PATH", str(DATA_DIR / "rotibombal.db")))
 
 
