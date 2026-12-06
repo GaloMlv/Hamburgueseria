@@ -9,6 +9,7 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
   const [authChecked, setAuthChecked] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
 
   const [tab, setTab] = useState("orders");
@@ -91,14 +92,26 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
           <form onSubmit=${handleLogin} class="space-y-4">
             <div>
               <label class="block text-xs font-bold text-roti-stone mb-1.5">Contraseña de administración</label>
-              <input
-                type="password"
-                required
-                value=${password}
-                onInput=${(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                class="w-full rounded-xl bg-roti-void border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-roti-amber"
-              />
+              <div class="relative">
+                <input
+                  type=${showPassword ? "text" : "password"}
+                  required
+                  value=${password}
+                  onInput=${(e) => setPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  class="w-full rounded-xl bg-roti-void border border-white/15 pl-4 pr-11 py-3 text-sm text-white focus:outline-none focus:border-roti-amber"
+                />
+                <button
+                  type="button"
+                  onClick=${() => setShowPassword((v) => !v)}
+                  class="absolute right-3 top-1/2 -translate-y-1/2 text-roti-stone hover:text-roti-amber transition p-1"
+                  aria-label=${showPassword ? "Ocultar contraseña" : "Ver contraseña"}
+                >
+                  ${showPassword
+                    ? html`<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
+                    : html`<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`}
+                </button>
+              </div>
             </div>
             ${loginError && html`<p class="text-xs font-bold text-orange-300">${loginError}</p>`}
             <button
@@ -203,11 +216,11 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
       <div class="max-w-7xl mx-auto space-y-6">
         <!-- Admin Top Bar -->
         <div class="flex flex-wrap items-center justify-between gap-4 bg-roti-card border border-white/10 rounded-2xl p-4 sm:p-5">
-          <div class="flex items-center gap-3">
-            <img src="/static/images/logo-wordmark.png" alt="Roti Bombal" class="h-8 w-auto object-contain" />
-            <div>
-              <h1 class="font-display text-3xl text-white">ADMINISTRACIÓN ROTI BOMBAL</h1>
-              <p class="text-xs text-roti-stone">Gestión integral en vivo · SQLite persistente</p>
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="/static/images/logo-wordmark.png" alt="Roti Bombal" class="h-7 sm:h-8 w-auto object-contain shrink-0" />
+            <div class="min-w-0">
+              <h1 class="font-display text-lg sm:text-3xl text-white leading-tight break-words">ADMINISTRACIÓN ROTI BOMBAL</h1>
+              <p class="text-[11px] sm:text-xs text-roti-stone">Gestión integral en vivo · SQLite persistente</p>
             </div>
           </div>
           <div class="flex items-center gap-2.5">
@@ -374,10 +387,17 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
                     />
                   </div>
                   <div>
-                    <label class="block text-xs text-roti-stone mb-1">Subir fotografía real</label>
-                    <div class="flex items-center gap-2">
-                      <input type="file" accept="image/*" onChange=${(e) => handleUploadPhoto(e.target.files[0])} class="text-xs text-roti-stone file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-roti-amber file:text-roti-void file:font-bold" />
-                      ${uploadingImg && html`<span class="text-xs text-roti-amber">Subiendo...</span>`}
+                    <label class="block text-xs text-roti-stone mb-1">Fotografía del producto</label>
+                    <div class="flex items-center gap-3">
+                      <img
+                        src=${editingProd.image_url || "/static/images/burger-clasica.webp"}
+                        alt=${editingProd.title || "Vista previa"}
+                        class="w-16 h-16 rounded-xl object-cover border border-white/15 bg-roti-void shrink-0"
+                      />
+                      <div class="space-y-1 min-w-0">
+                        <input type="file" accept="image/*" onChange=${(e) => handleUploadPhoto(e.target.files[0])} class="max-w-full text-xs text-roti-stone file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-roti-amber file:text-roti-void file:font-bold" />
+                        ${uploadingImg && html`<span class="block text-xs text-roti-amber">Subiendo...</span>`}
+                      </div>
                     </div>
                   </div>
                 </div>

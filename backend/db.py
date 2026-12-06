@@ -204,9 +204,9 @@ def seed_initial_data(conn: sqlite3.Connection) -> None:
             "customizer_config": json.dumps(
                 {
                     "base_name": "Roti Custom",
-                    "base_price": 7500,
+                    "base_price": 8000,
                     "lomo_base_name": "Lomo Roti Custom",
-                    "lomo_base_price": 15500,
+                    "lomo_base_price": 17000,
                     "lomo_share_extra": 10000,
                     "includes_fries": True,
                     "note": "Elegí formato Hamburguesa o Lomo artesanal con papas fritas incluidas. Editable desde Admin.",
@@ -767,14 +767,14 @@ def seed_initial_data(conn: sqlite3.Connection) -> None:
             ("bun-papa", "pan", "1. Elegí el Pan", "Pan de Papa Dorado", 500, "bun-papa", 1, 0, 0, 1, 1, 2),
             ("bun-sesamo", "pan", "1. Elegí el Pan", "Pan Clásico con Sésamo", 0, "bun-sesamo", 1, 0, 0, 1, 1, 3),
             # 2. Medallones / Carnes (patty & lomo meats)
-            ("patty-carne", "medallon", "2. Cantidad de Medallones", "Medallón de carne a la plancha", 2200, "patty", 3, 1, 0, 4, 1, 4),
+            ("patty-carne", "medallon", "2. Cantidad de Medallones", "Medallón de carne a la plancha", 2500, "patty", 3, 1, 0, 4, 1, 4),
             ("lomo-pan-artesanal", "lomo_pan", "1. Pan de Lomo", "Pan artesanal de Lomo", 0, "lomo-bun-top", 1, 1, 0, 1, 1, 41),
             ("lomo-carne-vacio", "lomo_carne", "2. Carne de Lomo", "Vacío al disco desmenuzado", 0, "lomo-vacio", 3, 1, 0, 1, 1, 42),
             ("lomo-carne-bife", "lomo_carne", "2. Carne de Lomo", "400 g de Bife a la plancha", 1500, "lomo-bife", 3, 0, 0, 1, 1, 43),
             # 3. Quesos (cheese)
-            ("cheese-cheddar", "queso", "3. Quesos", "Cheddar fundido", 900, "cheddar", 4, 1, 1, 3, 1, 5),
-            ("cheese-tivo", "queso", "3. Quesos", "Queso Tivo gratinado", 1000, "cheese-tivo", 4, 0, 1, 2, 1, 6),
-            ("cheese-clasico", "queso", "3. Quesos", "Queso Barra clásico", 800, "cheese-barra", 4, 0, 1, 2, 1, 7),
+            ("cheese-cheddar", "queso", "3. Quesos", "Cheddar fundido", 1000, "cheddar", 4, 1, 1, 3, 1, 5),
+            ("cheese-tivo", "queso", "3. Quesos", "Queso Tivo gratinado", 1100, "cheese-tivo", 4, 0, 1, 2, 1, 6),
+            ("cheese-clasico", "queso", "3. Quesos", "Queso Barra clásico", 900, "cheese-barra", 4, 0, 1, 2, 1, 7),
             # 4. Ingredientes frescos & base
             ("ing-lechuga", "ingrediente", "4. Ingredientes Frescos", "Lechuga fresca", 0, "lettuce", 6, 1, 1, 1, 1, 8),
             ("ing-tomate", "ingrediente", "4. Ingredientes Frescos", "Tomate en rodajas", 0, "tomato", 7, 1, 1, 1, 1, 9),
@@ -787,9 +787,9 @@ def seed_initial_data(conn: sqlite3.Connection) -> None:
             ("sauce-picante", "salsa", "5. Salsas de la Casa", "Salsa picante ahumada", 400, "sauce-spicy", 9, 0, 1, 1, 1, 15),
             ("sauce-mostaza", "salsa", "5. Salsas de la Casa", "Mostaza y miel", 400, "sauce-mustard", 9, 0, 1, 1, 1, 16),
             # 6. Adicionales
-            ("add-panceta", "adicional", "6. Adicionales Premium", "Panceta crocante", 1400, "bacon", 5, 0, 1, 2, 1, 17),
-            ("add-huevo", "adicional", "6. Adicionales Premium", "Huevo a la plancha", 900, "egg", 5, 0, 1, 2, 1, 18),
-            ("add-jamon", "adicional", "6. Adicionales Premium", "Jamón cocido", 800, "ham", 5, 0, 1, 2, 1, 19),
+            ("add-panceta", "adicional", "6. Adicionales Premium", "Panceta crocante", 1500, "bacon", 5, 0, 1, 2, 1, 17),
+            ("add-huevo", "adicional", "6. Adicionales Premium", "Huevo a la plancha", 1000, "egg", 5, 0, 1, 2, 1, 18),
+            ("add-jamon", "adicional", "6. Adicionales Premium", "Jamón cocido", 900, "ham", 5, 0, 1, 2, 1, 19),
             ("add-papas-cheddar", "adicional", "6. Adicionales Premium", "Baño de cheddar en tus papas", 1600, "extra-fries-cheddar", 10, 0, 1, 1, 1, 20),
         ]
         conn.executemany(

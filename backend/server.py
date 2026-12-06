@@ -424,11 +424,11 @@ async def api_create_order(request: Request) -> JSONResponse:
             if item.get("is_custom_burger"):
                 custom_mode = str(item.get("custom_mode", "burger")).lower()
                 if custom_mode == "lomo":
-                    base_price = int(customizer_cfg.get("lomo_base_price", 15500))
+                    base_price = int(customizer_cfg.get("lomo_base_price", 17000))
                     if item.get("lomo_size") == "compartir":
                         base_price += int(customizer_cfg.get("lomo_share_extra", 10000))
                 else:
-                    base_price = int(customizer_cfg.get("base_price", 7500))
+                    base_price = int(customizer_cfg.get("base_price", 8000))
                 selected_ids = item.get("ingredient_ids", [])
                 ing_rows = []
                 if selected_ids:

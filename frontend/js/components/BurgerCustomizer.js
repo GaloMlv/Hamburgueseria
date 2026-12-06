@@ -128,9 +128,9 @@ export function BurgerCustomizer({
   onClearPreset,
   onAddToCart,
 }) {
-  const burgerBasePrice = Number(customizerConfig?.base_price ?? 7500);
+  const burgerBasePrice = Number(customizerConfig?.base_price ?? 8000);
   const burgerBaseName = customizerConfig?.base_name || "Roti Custom";
-  const lomoBasePrice = Number(customizerConfig?.lomo_base_price ?? 15500);
+  const lomoBasePrice = Number(customizerConfig?.lomo_base_price ?? 17000);
   const lomoBaseName = customizerConfig?.lomo_base_name || "Lomo Roti Custom";
   const lomoShareExtra = Number(customizerConfig?.lomo_share_extra ?? 10000);
 

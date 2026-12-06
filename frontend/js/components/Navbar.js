@@ -112,7 +112,7 @@ export function Navbar({
 
             ${hoursOpen &&
             html`
-              <div class="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-72 sm:w-80 bg-roti-espresso border border-white/15 shadow-2xl p-4 z-50 rounded-md animate-dropdown">
+              <div class="fixed left-3 right-3 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 bg-roti-espresso border border-white/15 shadow-2xl p-4 z-50 rounded-md animate-dropdown">
                 <div class="flex items-center justify-between border-b border-white/10 pb-2.5 mb-3">
                   <div class="flex items-center gap-2">
                     <span class=${`w-2 h-2 rounded-full ${isOpen ? "bg-emerald-400" : "bg-red-500"}`}></span>

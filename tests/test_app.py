@@ -106,8 +106,8 @@ class RotiBombalTests(unittest.TestCase):
         self.assertEqual(order_res.status_code, 201)
         order = order_res.json()["order"]
         order_id = order["id"]
-        # Copada (13000) + Custom(7500 + 2200 extra patty + 2*900 cheddar + 1400 bacon = 12900) = 25900
-        self.assertEqual(order["subtotal"], 25900)
+        # Copada (13000) + Custom(8000 + 2500 extra patty + 2*1000 cheddar + 1500 bacon = 14000) = 27000
+        self.assertEqual(order["subtotal"], 27000)
         self.assertEqual(order["status"], "Pendiente")
 
         track_res = session.get(f"{BASE_URL}/api/orders/{order_id}", timeout=5)
@@ -155,8 +155,8 @@ class RotiBombalTests(unittest.TestCase):
         )
         self.assertEqual(res.status_code, 201)
         order = res.json()["order"]
-        # 15500 (lomo base) + 10000 (compartir) + 1500 (400g Bife) + 900 (cheddar) = 27900
-        self.assertEqual(order["subtotal"], 27900)
+        # 17000 (lomo base) + 10000 (compartir) + 1500 (400g Bife) + 1000 (cheddar) = 29500
+        self.assertEqual(order["subtotal"], 29500)
 
     def test_wheel_daily_limit(self) -> None:
         cid = "test-client-abc"
