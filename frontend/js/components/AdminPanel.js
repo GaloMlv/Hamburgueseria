@@ -22,6 +22,7 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
   const [editingPromo, setEditingPromo] = useState(null);
   const [editingIng, setEditingIng] = useState(null);
   const [uploadingImg, setUploadingImg] = useState(false);
+  const [uploadingSlideIdx, setUploadingSlideIdx] = useState(null);
 
   const notify = (msg) => {
     setStatusMsg(msg);
@@ -133,6 +134,26 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
   const biz = data?.settings?.business_info || {};
   const customCfg = data?.settings?.customizer_config || {};
   const wheelCfg = data?.settings?.wheel_config || {};
+  const heroSlides = Array.isArray(data?.settings?.hero_showcase) ? data.settings.hero_showcase : [];
+
+  const updateHeroSlide = (idx, patch) => {
+    const next = heroSlides.map((s, i) => (i === idx ? { ...s, ...patch } : s));
+    setData({ ...data, settings: { ...data.settings, hero_showcase: next } });
+  };
+
+  const handleUploadHeroSlidePhoto = async (idx, file) => {
+    if (!file) return;
+    setUploadingSlideIdx(idx);
+    try {
+      const res = await api.adminUploadImage(file);
+      updateHeroSlide(idx, { image: res.url });
+      notify("Foto del deslizador subida. Recordá guardar los cambios.");
+    } catch (err) {
+      notify(err.message);
+    } finally {
+      setUploadingSlideIdx(null);
+    }
+  };
 
   const updateOrderStatus = async (orderId, nextStatus) => {
     await api.adminUpdateOrderStatus(orderId, nextStatus);
@@ -802,6 +823,92 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
 
             <button type="submit" class="px-6 py-3 rounded-xl bg-roti-green hover:bg-roti-greenGlow text-white font-extrabold text-sm">
               Guardar configuración
+            </button>
+          </form>
+
+          <form
+            onSubmit=${(e) => {
+              e.preventDefault();
+              saveSettings({ hero_showcase: heroSlides });
+            }}
+            class="bg-roti-card border border-white/10 rounded-2xl p-6 space-y-5 mt-6"
+          >
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl text-white">FOTOS DEL DESLIZADOR DE INICIO</h2>
+              <p class="text-xs text-roti-stone mt-1">
+                Cambiá las fotos, títulos y precios de las 4 tarjetas principales que aparecen arriba en el inicio.
+              </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${heroSlides.map(
+                (slide, idx) => html`
+                  <div key=${slide.key || idx} class="bg-roti-void border border-white/10 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center gap-3">
+                      <img
+                        src=${slide.image || "/static/images/hero-burger.webp"}
+                        alt=${slide.tab || "Slide"}
+                        class="w-24 h-16 rounded-lg object-cover border border-white/10 shrink-0"
+                      />
+                      <div class="min-w-0 flex-1 space-y-1.5">
+                        <p class="text-xs font-bold text-roti-amber uppercase tracking-wider truncate">
+                          ${slide.tab || `Tarjeta ${idx + 1}`}
+                        </p>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white cursor-pointer transition">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            class="hidden"
+                            onChange=${(e) => handleUploadHeroSlidePhoto(idx, e.target.files?.[0])}
+                          />
+                          <span>${uploadingSlideIdx === idx ? "Subiendo..." : "Subir nueva foto"}</span>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label class="block text-[11px] text-roti-stone mb-1">Pestaña</label>
+                        <input
+                          type="text"
+                          value=${slide.tab || ""}
+                          onInput=${(e) => updateHeroSlide(idx, { tab: e.target.value })}
+                          class="w-full rounded-lg bg-roti-card border border-white/15 px-2.5 py-2 text-xs text-white"
+                        />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] text-roti-stone mb-1">Precio desde (ARS)</label>
+                        <input
+                          type="number"
+                          min="0"
+                          value=${slide.price ?? 0}
+                          onInput=${(e) => updateHeroSlide(idx, { price: Number(e.target.value) })}
+                          class="w-full rounded-lg bg-roti-card border border-white/15 px-2.5 py-2 text-xs text-white"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] text-roti-stone mb-1">Descripción corta</label>
+                      <input
+                        type="text"
+                        value=${slide.caption || ""}
+                        onInput=${(e) => updateHeroSlide(idx, { caption: e.target.value })}
+                        class="w-full rounded-lg bg-roti-card border border-white/15 px-2.5 py-2 text-xs text-white"
+                      />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] text-roti-stone mb-1">URL de imagen</label>
+                      <input
+                        type="text"
+                        value=${slide.image || ""}
+                        onInput=${(e) => updateHeroSlide(idx, { image: e.target.value })}
+                        class="w-full rounded-lg bg-roti-card border border-white/15 px-2.5 py-2 text-xs text-roti-stone"
+                      />
+                    </div>
+                  </div>
+                `
+              )}
+            </div>
+            <button type="submit" class="px-6 py-3 rounded-xl bg-roti-amber hover:bg-amber-400 text-roti-void font-extrabold text-sm">
+              Guardar deslizador de inicio
             </button>
           </form>
         `}

@@ -153,6 +153,38 @@ def _compute_is_open(business_info: dict[str, Any]) -> bool:
     return True
 
 
+DEFAULT_HERO_SHOWCASE = [
+    {
+        "key": "lomos",
+        "tab": "Lomos al disco",
+        "caption": "Lomo Copado · Vacío al disco desmenuzado con papas fritas",
+        "price": 18000,
+        "image": "/static/images/lomo-argentino.webp",
+    },
+    {
+        "key": "burgers",
+        "tab": "Hamburguesas",
+        "caption": "Copada · Doble medallón, panceta, doble cheddar y huevo con papas",
+        "price": 13000,
+        "image": "/static/images/hero-burger.webp",
+    },
+    {
+        "key": "milanesas",
+        "tab": "Milanesas & Chorilomo",
+        "caption": "Sándwich de Milanesa completo y Chorilomo gratinado",
+        "price": 14000,
+        "image": "/static/images/milanesa-sandwich.webp",
+    },
+    {
+        "key": "papas",
+        "tab": "Pizzas, Empanadas & Papas",
+        "caption": "Pizzas artesanales, empanadas al horno y papas con cheddar y panceta",
+        "price": 8000,
+        "image": "/static/images/pizzas.webp",
+    },
+]
+
+
 def _require_admin(request: Request) -> JSONResponse | None:
     if not get_current_admin(request):
         return JSONResponse({"error": "No autorizado. Iniciá sesión en /admin."}, status_code=401)
@@ -247,6 +279,7 @@ async def api_bootstrap(request: Request) -> JSONResponse:
                 "customizer_config": settings_map.get("customizer_config", {}),
                 "wheel_config": settings_map.get("wheel_config", {}),
                 "featured_burger_id": settings_map.get("featured_burger_id", "ae1debc6"),
+                "hero_showcase": settings_map.get("hero_showcase", DEFAULT_HERO_SHOWCASE),
                 "categories": cats,
                 "products": prods,
                 "customizer_ingredients": ingredients,
@@ -624,6 +657,7 @@ async def api_admin_dashboard(request: Request) -> JSONResponse:
     conn = get_connection()
     try:
         settings_map = _load_settings_map(conn)
+        settings_map.setdefault("hero_showcase", DEFAULT_HERO_SHOWCASE)
         cats = [dict(r) for r in conn.execute("SELECT * FROM categories ORDER BY sort_order ASC, title ASC").fetchall()]
         prods = [_serialize_product(r) for r in conn.execute("SELECT * FROM products ORDER BY sort_order ASC, title ASC").fetchall()]
         orders = [_serialize_order(r) for r in conn.execute("SELECT * FROM orders ORDER BY created_at DESC").fetchall()]
@@ -949,7 +983,7 @@ async def api_admin_update_settings(request: Request) -> JSONResponse:
     payload = await request.json()
     conn = get_connection()
     try:
-        for key in ("business_info", "customizer_config", "wheel_config", "featured_burger_id"):
+        for key in ("business_info", "customizer_config", "wheel_config", "featured_burger_id", "hero_showcase"):
             if key in payload:
                 val = payload[key]
                 encoded = json.dumps(val, ensure_ascii=False) if not isinstance(val, str) else val

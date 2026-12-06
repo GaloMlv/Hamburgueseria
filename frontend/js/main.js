@@ -186,7 +186,7 @@ function App() {
               />
             `
           : html`
-              <${Hero} business=${bootstrap.business} />
+              <${Hero} business=${bootstrap.business} showcaseItems=${bootstrap.hero_showcase} />
 
               <${MenuSection}
                 categories=${bootstrap.categories}

@@ -167,6 +167,24 @@ class RotiBombalTests(unittest.TestCase):
         # 17000 (lomo base) + 10000 (compartir) + 1500 (400g Bife) + 1000 (cheddar) = 29500
         self.assertEqual(order["subtotal"], 29500)
 
+    def test_hero_showcase_settings_update(self) -> None:
+        boot = requests.get(f"{BASE_URL}/api/bootstrap", timeout=5)
+        self.assertEqual(boot.status_code, 200)
+        slides = boot.json().get("hero_showcase", [])
+        self.assertEqual(len(slides), 4)
+
+        session = requests.Session()
+        login_res = session.post(f"{BASE_URL}/api/admin/login", json={"password": "TestSecret2026!"}, timeout=5)
+        self.assertEqual(login_res.status_code, 200)
+
+        updated = [dict(s) for s in slides]
+        updated[0]["caption"] = "Lomo Copado Actualizado"
+        put_res = session.put(f"{BASE_URL}/api/admin/settings", json={"hero_showcase": updated}, timeout=5)
+        self.assertEqual(put_res.status_code, 200)
+
+        boot2 = requests.get(f"{BASE_URL}/api/bootstrap", timeout=5)
+        self.assertEqual(boot2.json()["hero_showcase"][0]["caption"], "Lomo Copado Actualizado")
+
     def test_wheel_daily_limit(self) -> None:
         cid = "test-client-abc"
         r1 = requests.post(f"{BASE_URL}/api/wheel/spin", json={"client_id": cid}, timeout=5)

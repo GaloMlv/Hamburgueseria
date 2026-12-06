@@ -3,7 +3,7 @@ import { formatARS, html } from "../utils.js";
 
 const { useState } = window.React;
 
-const SHOWCASE_ITEMS = [
+const DEFAULT_SHOWCASE_ITEMS = [
   {
     key: "lomos",
     tab: "Lomos al disco",
@@ -34,9 +34,10 @@ const SHOWCASE_ITEMS = [
   },
 ];
 
-export function Hero({ business }) {
+export function Hero({ business, showcaseItems }) {
+  const items = Array.isArray(showcaseItems) && showcaseItems.length ? showcaseItems : DEFAULT_SHOWCASE_ITEMS;
   const [activeIdx, setActiveIdx] = useState(0);
-  const current = SHOWCASE_ITEMS[activeIdx];
+  const current = items[activeIdx] || items[0];
 
   const scrollTo = (id) => {
     const el = document.querySelector(id);
@@ -133,7 +134,7 @@ export function Hero({ business }) {
               <span>Deslizá →</span>
             </div>
             <div class="flex items-center gap-4 overflow-x-auto roti-hscroll pb-2">
-              ${SHOWCASE_ITEMS.map(
+              ${items.map(
                 (item, idx) => html`
                   <button
                     key=${item.key}
