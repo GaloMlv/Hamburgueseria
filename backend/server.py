@@ -812,6 +812,62 @@ async def api_admin_delete_product(request: Request) -> JSONResponse:
         conn.close()
 
 
+async def api_admin_upsert_category(request: Request) -> JSONResponse:
+    denied = _require_admin(request)
+    if denied:
+        return denied
+    payload = await request.json()
+    cid = str(payload.get("id") or _slug_id("cat")).strip()
+    title = str(payload.get("title", "")).strip()
+    if not title:
+        return JSONResponse({"error": "El nombre de la sección es obligatorio."}, status_code=400)
+    description = str(payload.get("description", "")).strip()
+    sort_order = int(payload.get("sort_order", 50) or 50)
+    enabled = 1 if payload.get("enabled", True) else 0
+
+    conn = get_connection()
+    try:
+        exists = conn.execute("SELECT 1 FROM categories WHERE id = ?", (cid,)).fetchone()
+        if exists:
+            conn.execute(
+                "UPDATE categories SET title=?, description=?, sort_order=?, enabled=? WHERE id=?",
+                (title, description, sort_order, enabled, cid),
+            )
+        else:
+            conn.execute(
+                "INSERT INTO categories (id, title, description, sort_order, enabled) VALUES (?, ?, ?, ?, ?)",
+                (cid, title, description, sort_order, enabled),
+            )
+        conn.commit()
+        row = conn.execute("SELECT * FROM categories WHERE id = ?", (cid,)).fetchone()
+        return JSONResponse({"ok": True, "category": dict(row)})
+    finally:
+        conn.close()
+
+
+async def api_admin_delete_category(request: Request) -> JSONResponse:
+    denied = _require_admin(request)
+    if denied:
+        return denied
+    cid = request.path_params["category_id"]
+    conn = get_connection()
+    try:
+        cnt_row = conn.execute("SELECT COUNT(*) AS cnt FROM products WHERE category_id = ?", (cid,)).fetchone()
+        cnt = int(cnt_row["cnt"]) if cnt_row else 0
+        if cnt > 0:
+            return JSONResponse(
+                {"error": f"No podés borrar esta sección porque tiene {cnt} producto(s) asignados. Movelos o borralos primero."},
+                status_code=400,
+            )
+        cur = conn.execute("DELETE FROM categories WHERE id = ?", (cid,))
+        if cur.rowcount == 0:
+            return JSONResponse({"error": "Sección no encontrada."}, status_code=404)
+        conn.commit()
+        return JSONResponse({"ok": True})
+    finally:
+        conn.close()
+
+
 async def api_admin_update_order_status(request: Request) -> JSONResponse:
     denied = _require_admin(request)
     if denied:
@@ -1053,6 +1109,8 @@ routes = [
     Route("/api/admin/session", api_admin_session, methods=["GET"]),
     Route("/api/admin/dashboard", api_admin_dashboard, methods=["GET"]),
     Route("/api/admin/upload", api_admin_upload_image, methods=["POST"]),
+    Route("/api/admin/categories", api_admin_upsert_category, methods=["POST"]),
+    Route("/api/admin/categories/{category_id}", api_admin_delete_category, methods=["DELETE"]),
     Route("/api/admin/products", api_admin_upsert_product, methods=["POST"]),
     Route("/api/admin/products/{product_id}", api_admin_delete_product, methods=["DELETE"]),
     Route("/api/admin/orders/{order_id}/status", api_admin_update_order_status, methods=["PATCH"]),

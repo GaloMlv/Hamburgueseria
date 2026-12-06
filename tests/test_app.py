@@ -185,6 +185,46 @@ class RotiBombalTests(unittest.TestCase):
         boot2 = requests.get(f"{BASE_URL}/api/bootstrap", timeout=5)
         self.assertEqual(boot2.json()["hero_showcase"][0]["caption"], "Lomo Copado Actualizado")
 
+    def test_admin_categories_crud(self) -> None:
+        unauth = requests.post(
+            f"{BASE_URL}/api/admin/categories",
+            json={"title": "Bebidas"},
+            timeout=5,
+        )
+        self.assertEqual(unauth.status_code, 401)
+
+        session = requests.Session()
+        login_res = session.post(f"{BASE_URL}/api/admin/login", json={"password": "TestSecret2026!"}, timeout=5)
+        self.assertEqual(login_res.status_code, 200)
+
+        create_res = session.post(
+            f"{BASE_URL}/api/admin/categories",
+            json={"title": "Bebidas Artesanales", "description": "Cervezas y gaseosas", "sort_order": 99, "enabled": True},
+            timeout=5,
+        )
+        self.assertEqual(create_res.status_code, 200)
+        cat = create_res.json()["category"]
+        cid = cat["id"]
+
+        boot = requests.get(f"{BASE_URL}/api/bootstrap", timeout=5)
+        self.assertTrue(any(c["id"] == cid and c["title"] == "Bebidas Artesanales" for c in boot.json()["categories"]))
+
+        upd_res = session.post(
+            f"{BASE_URL}/api/admin/categories",
+            json={"id": cid, "title": "Bebidas y Postres", "description": "Actualizado", "sort_order": 99, "enabled": True},
+            timeout=5,
+        )
+        self.assertEqual(upd_res.status_code, 200)
+        self.assertEqual(upd_res.json()["category"]["title"], "Bebidas y Postres")
+
+        # Cannot delete a category that has products
+        non_empty_cid = boot.json()["categories"][0]["id"]
+        blocked_del = session.delete(f"{BASE_URL}/api/admin/categories/{non_empty_cid}", timeout=5)
+        self.assertEqual(blocked_del.status_code, 400)
+
+        del_res = session.delete(f"{BASE_URL}/api/admin/categories/{cid}", timeout=5)
+        self.assertEqual(del_res.status_code, 200)
+
     def test_wheel_daily_limit(self) -> None:
         cid = "test-client-abc"
         r1 = requests.post(f"{BASE_URL}/api/wheel/spin", json={"client_id": cid}, timeout=5)

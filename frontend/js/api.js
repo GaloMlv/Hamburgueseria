@@ -52,6 +52,13 @@ export const api = {
     fd.append("file", file);
     return request("/api/admin/upload", { method: "POST", body: fd });
   },
+  adminUpsertCategory: (cat) =>
+    request("/api/admin/categories", {
+      method: "POST",
+      body: JSON.stringify(cat),
+    }),
+  adminDeleteCategory: (id) =>
+    request(`/api/admin/categories/${encodeURIComponent(id)}`, { method: "DELETE" }),
   adminUpsertProduct: (product) =>
     request("/api/admin/products", {
       method: "POST",

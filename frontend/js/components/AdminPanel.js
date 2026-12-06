@@ -18,6 +18,7 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
   const [loading, setLoading] = useState(false);
 
   // Editors state
+  const [editingCat, setEditingCat] = useState(null);
   const [editingProd, setEditingProd] = useState(null);
   const [editingPromo, setEditingPromo] = useState(null);
   const [editingIng, setEditingIng] = useState(null);
@@ -141,6 +142,27 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
     setData({ ...data, settings: { ...data.settings, hero_showcase: next } });
   };
 
+  const addHeroSlide = () => {
+    const idx = heroSlides.length + 1;
+    const next = [
+      ...heroSlides,
+      {
+        key: `slide-${Date.now()}`,
+        tab: `Nueva tarjeta ${idx}`,
+        caption: "Descripción breve del producto o sección",
+        price: 10000,
+        image: "/static/images/hero-burger.webp",
+      },
+    ];
+    setData({ ...data, settings: { ...data.settings, hero_showcase: next } });
+  };
+
+  const removeHeroSlide = (idx) => {
+    if (heroSlides.length <= 1) return;
+    const next = heroSlides.filter((_, i) => i !== idx);
+    setData({ ...data, settings: { ...data.settings, hero_showcase: next } });
+  };
+
   const handleUploadHeroSlidePhoto = async (idx, file) => {
     if (!file) return;
     setUploadingSlideIdx(idx);
@@ -166,6 +188,31 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
     await api.adminDeleteOrder(orderId);
     await loadDashboard();
     notify(`Pedido ${orderId} eliminado.`);
+  };
+
+  const saveCategory = async (e) => {
+    e.preventDefault();
+    try {
+      await api.adminUpsertCategory(editingCat);
+      setEditingCat(null);
+      await loadDashboard();
+      if (onDataChanged) onDataChanged();
+      notify("Sección guardada correctamente.");
+    } catch (err) {
+      notify(err.message);
+    }
+  };
+
+  const deleteCategory = async (cat) => {
+    if (!confirm(`¿Borrar la sección "${cat.title}"?`)) return;
+    try {
+      await api.adminDeleteCategory(cat.id);
+      await loadDashboard();
+      if (onDataChanged) onDataChanged();
+      notify("Sección eliminada.");
+    } catch (err) {
+      notify(err.message);
+    }
   };
 
   const saveProduct = async (e) => {
@@ -365,30 +412,141 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
           <div class="space-y-4">
             <div class="flex justify-between items-center">
               <h2 class="font-display text-2xl text-white">CATÁLOGO DE PRODUCTOS</h2>
-              <button
-                onClick=${() =>
-                  setEditingProd({
-                    title: "",
-                    category_id: data.categories[0]?.id || "2d5542e9",
-                    description: "",
-                    ingredients: [],
-                    price: 10000,
-                    variants: [],
-                    image_url: "/static/images/burger-clasica.webp",
-                    is_illustrative_image: false,
-                    tags: [],
-                    featured: false,
-                    customizable: false,
-                    is_demo: false,
-                    enabled: true,
-                    available: true,
-                    sort_order: 50,
-                  })
-                }
-                class="px-4 py-2.5 rounded-xl bg-roti-green hover:bg-roti-greenGlow text-white text-xs font-extrabold"
-              >
-                + Nuevo producto
-              </button>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  onClick=${() =>
+                    setEditingCat({
+                      id: "",
+                      title: "",
+                      description: "",
+                      sort_order: (data?.categories?.length || 0) * 10 + 10,
+                      enabled: true,
+                    })
+                  }
+                  class="px-4 py-2.5 rounded-xl bg-roti-amber hover:bg-amber-400 text-roti-void text-xs font-extrabold"
+                >
+                  + Nueva sección
+                </button>
+                <button
+                  onClick=${() =>
+                    setEditingProd({
+                      title: "",
+                      category_id: data.categories[0]?.id || "2d5542e9",
+                      description: "",
+                      ingredients: [],
+                      price: 10000,
+                      variants: [],
+                      image_url: "/static/images/burger-clasica.webp",
+                      is_illustrative_image: false,
+                      tags: [],
+                      featured: false,
+                      customizable: false,
+                      is_demo: false,
+                      enabled: true,
+                      available: true,
+                      sort_order: 50,
+                    })
+                  }
+                  class="px-4 py-2.5 rounded-xl bg-roti-green hover:bg-roti-greenGlow text-white text-xs font-extrabold"
+                >
+                  + Nuevo producto
+                </button>
+              </div>
+            </div>
+
+            ${editingCat &&
+            html`
+              <form onSubmit=${saveCategory} class="bg-roti-card border border-roti-amber/40 rounded-2xl p-5 space-y-4">
+                <h3 class="font-display text-2xl text-roti-amber">
+                  ${editingCat.id ? `Editar sección: ${editingCat.title}` : "Crear sección de la carta"}
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div class="md:col-span-2">
+                    <label class="block text-xs text-roti-stone mb-1">Nombre de la sección *</label>
+                    <input
+                      type="text"
+                      required
+                      value=${editingCat.title}
+                      onInput=${(e) => setEditingCat({ ...editingCat, title: e.target.value })}
+                      placeholder="Ej: Lomos al disco, Hamburguesas, Bebidas..."
+                      class="w-full rounded-xl bg-roti-void border border-white/15 px-3 py-2 text-sm text-white"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs text-roti-stone mb-1">Orden</label>
+                    <input
+                      type="number"
+                      value=${editingCat.sort_order ?? 50}
+                      onInput=${(e) => setEditingCat({ ...editingCat, sort_order: Number(e.target.value) })}
+                      class="w-full rounded-xl bg-roti-void border border-white/15 px-3 py-2 text-sm text-white"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs text-roti-stone mb-1">Descripción (opcional)</label>
+                  <input
+                    type="text"
+                    value=${editingCat.description || ""}
+                    onInput=${(e) => setEditingCat({ ...editingCat, description: e.target.value })}
+                    class="w-full rounded-xl bg-roti-void border border-white/15 px-3 py-2 text-sm text-white"
+                  />
+                </div>
+                <label class="flex items-center gap-2 text-xs">
+                  <input
+                    type="checkbox"
+                    checked=${Boolean(editingCat.enabled)}
+                    onChange=${(e) => setEditingCat({ ...editingCat, enabled: e.target.checked })}
+                  />
+                  Visible en la carta pública
+                </label>
+                <div class="flex gap-2">
+                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-roti-green text-white font-bold text-xs">Guardar sección</button>
+                  <button type="button" onClick=${() => setEditingCat(null)} class="px-5 py-2.5 rounded-xl bg-white/10 text-xs font-bold">Cancelar</button>
+                </div>
+              </form>
+            `}
+
+            <!-- Secciones de la Carta -->
+            <div class="bg-roti-card border border-white/10 rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-display text-xl text-white">SECCIONES DE LA CARTA (${data.categories.length})</h3>
+                <span class="text-[11px] text-roti-stone hidden sm:inline">Agregá, editá u ocultá categorías del menú</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                ${data.categories.map((cat) => {
+                  const prodCount = data.products.filter((p) => p.category_id === cat.id).length;
+                  return html`
+                    <div key=${cat.id} class="bg-roti-void border border-white/10 rounded-xl p-3 flex flex-col justify-between gap-2">
+                      <div>
+                        <div class="flex items-center justify-between gap-2">
+                          <p class="font-bold text-sm text-white truncate">${cat.title}</p>
+                          <span class=${`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${cat.enabled ? "bg-roti-green/20 text-green-300" : "bg-white/10 text-roti-stone"}`}>
+                            ${cat.enabled ? "Activa" : "Oculta"}
+                          </span>
+                        </div>
+                        <p class="text-[11px] text-roti-stone mt-0.5">${prodCount} producto(s) · Orden ${cat.sort_order}</p>
+                      </div>
+                      <div class="flex gap-1.5 pt-1">
+                        <button
+                          onClick=${() => {
+                            setEditingCat({ ...cat, enabled: Boolean(cat.enabled) });
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                          class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-roti-amber hover:text-roti-void text-[11px] font-bold"
+                        >
+                          Editar
+                        </button>
+                        <button
+                          onClick=${() => deleteCategory(cat)}
+                          class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500 hover:text-white text-red-300 text-[11px] font-bold"
+                        >
+                          Borrar
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                })}
+              </div>
             </div>
 
             ${editingProd &&
@@ -833,11 +991,20 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
             }}
             class="bg-roti-card border border-white/10 rounded-2xl p-6 space-y-5 mt-6"
           >
-            <div>
-              <h2 class="font-display text-2xl sm:text-3xl text-white">FOTOS DEL DESLIZADOR DE INICIO</h2>
-              <p class="text-xs text-roti-stone mt-1">
-                Cambiá las fotos, títulos y precios de las 4 tarjetas principales que aparecen arriba en el inicio.
-              </p>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-display text-2xl sm:text-3xl text-white">FOTOS DEL DESLIZADOR DE INICIO</h2>
+                <p class="text-xs text-roti-stone mt-1">
+                  Cambiá las fotos, títulos y precios de las tarjetas principales que aparecen arriba en el inicio.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick=${addHeroSlide}
+                class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-roti-amber hover:text-roti-void text-xs font-bold transition"
+              >
+                + Agregar tarjeta
+              </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               ${heroSlides.map(
@@ -850,9 +1017,21 @@ export function AdminPanel({ onBackToStore, onDataChanged }) {
                         class="w-24 h-16 rounded-lg object-cover border border-white/10 shrink-0"
                       />
                       <div class="min-w-0 flex-1 space-y-1.5">
-                        <p class="text-xs font-bold text-roti-amber uppercase tracking-wider truncate">
-                          ${slide.tab || `Tarjeta ${idx + 1}`}
-                        </p>
+                        <div class="flex items-center justify-between gap-2">
+                          <p class="text-xs font-bold text-roti-amber uppercase tracking-wider truncate">
+                            ${slide.tab || `Tarjeta ${idx + 1}`}
+                          </p>
+                          ${heroSlides.length > 1 &&
+                          html`
+                            <button
+                              type="button"
+                              onClick=${() => removeHeroSlide(idx)}
+                              class="text-[11px] font-bold text-red-300 hover:text-red-200 shrink-0"
+                            >
+                              Quitar
+                            </button>
+                          `}
+                        </div>
                         <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white cursor-pointer transition">
                           <input
                             type="file"
